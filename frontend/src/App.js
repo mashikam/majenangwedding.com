@@ -14,7 +14,10 @@ import { PackageDetail } from "./pages/PackageDetail";
 import { BookingForm } from "./pages/customer/BookingForm";
 import { CustomerOrders } from "./pages/customer/CustomerOrders";
 import { MUADashboard } from "./pages/mua/MUADashboard";
+import { MUAProfile } from "./pages/mua/MUAProfile";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
+import { UserManagement } from "./pages/admin/UserManagement";
+import { AdminReports } from "./pages/admin/AdminReports";
 
 // Protected Route Component
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -81,6 +84,14 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/mua/profile"
+          element={
+            <ProtectedRoute allowedRoles={['mua']}>
+              <MUAProfile />
+            </ProtectedRoute>
+          }
+        />
         
         {/* Admin Routes */}
         <Route
@@ -88,6 +99,22 @@ function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['admin']}>
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <UserManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminReports />
             </ProtectedRoute>
           }
         />
