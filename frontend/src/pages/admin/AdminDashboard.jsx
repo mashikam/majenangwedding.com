@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { adminAPI, bookingsAPI, paymentsAPI } from '../../utils/api';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
@@ -7,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../componen
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '../../components/ui/label';
 import { toast } from 'sonner';
-import { Users, Package, DollarSign, AlertCircle, Check, X, Eye } from 'lucide-react';
+import { Users, Package, DollarSign, AlertCircle, Check, X, Eye, FileText, Settings } from 'lucide-react';
 
 export const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
@@ -16,6 +17,7 @@ export const AdminDashboard = () => {
   const [payment, setPayment] = useState(null);
   const [verificationNotes, setVerificationNotes] = useState('');
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchData();
