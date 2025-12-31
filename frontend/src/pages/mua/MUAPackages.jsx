@@ -9,13 +9,15 @@ import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Badge } from '../../components/ui/badge';
 import { toast } from 'sonner';
-import { Plus, Edit, Trash2, Package } from 'lucide-react';
+import { Plus, Edit, Trash2, Package, Image, X, Upload } from 'lucide-react';
 
 export const MUAPackages = () => {
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showDialog, setShowDialog] = useState(false);
   const [editingPackage, setEditingPackage] = useState(null);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -23,6 +25,8 @@ export const MUAPackages = () => {
     duration_hours: '',
     includes: '',
   });
+
+  const API_BASE = process.env.REACT_APP_BACKEND_URL;
 
   useEffect(() => {
     fetchPackages();
@@ -50,17 +54,36 @@ export const MUAPackages = () => {
         includes: formData.includes.split('\n').filter((i) => i.trim()),
       };
 
+      let packageId;
+
       if (editingPackage) {
         await packagesAPI.update(editingPackage.id, data);
+        packageId = editingPackage.id;
         toast.success('Paket berhasil diupdate');
       } else {
-        await packagesAPI.create(data);
+        const res = await packagesAPI.create(data);
+        packageId = res.data.id;
         toast.success('Paket berhasil dibuat');
       }
 
-      setShowDialog(false);
-      setEditingPackage(null);
-      setFormData({ name: '', description: '', price: '', duration_hours: '', includes: '' });
+      // Upload images if any selected
+      if (selectedImages.length > 0 && packageId) {
+        setUploadingImages(true);
+        const imageFormData = new FormData();
+        selectedImages.forEach((file) => {
+          imageFormData.append('files', file);
+        });
+        
+        try {
+          await packagesAPI.uploadImages(packageId, imageFormData);
+          toast.success('Gambar berhasil diupload');
+        } catch (imgError) {
+          toast.error('Gagal upload gambar');
+        }
+        setUploadingImages(false);
+      }
+
+      handleCloseDialog();
       fetchPackages();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Gagal menyimpan paket');
@@ -76,6 +99,7 @@ export const MUAPackages = () => {
       duration_hours: pkg.duration_hours.toString(),
       includes: pkg.includes.join('\n'),
     });
+    setSelectedImages([]);
     setShowDialog(true);
   };
 
@@ -93,7 +117,32 @@ export const MUAPackages = () => {
   const handleCloseDialog = () => {
     setShowDialog(false);
     setEditingPackage(null);
+    setSelectedImages([]);
     setFormData({ name: '', description: '', price: '', duration_hours: '', includes: '' });
+  };
+
+  const handleImageSelect = (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length + selectedImages.length > 10) {
+      toast.error('Maksimal 10 gambar');
+      return;
+    }
+    setSelectedImages([...selectedImages, ...files]);
+  };
+
+  const removeSelectedImage = (index) => {
+    setSelectedImages(selectedImages.filter((_, i) => i !== index));
+  };
+
+  const handleDeleteExistingImage = async (packageId, filename) => {
+    if (!window.confirm('Hapus gambar ini?')) return;
+    try {
+      await packagesAPI.deleteImage(packageId, filename);
+      toast.success('Gambar dihapus');
+      fetchPackages();
+    } catch (error) {
+      toast.error('Gagal menghapus gambar');
+    }
   };
 
   if (loading) {
@@ -186,13 +235,83 @@ export const MUAPackages = () => {
                     required
                     className="rounded-xl mt-2"
                     rows={6}
-                    placeholder="Makeup pengantin\nHairdo\nKostum 3 pasang\nFoto pre-wedding"
+                    placeholder="Makeup pengantin&#10;Hairdo&#10;Kostum 3 pasang&#10;Foto pre-wedding"
                   />
                 </div>
 
+                {/* Image Upload Section */}
+                <div>
+                  <Label className="text-slate-700 font-medium mb-2 block">
+                    Gambar Paket (Maks 10 gambar)
+                  </Label>
+                  
+                  {/* Existing images for editing */}
+                  {editingPackage && editingPackage.images && editingPackage.images.length > 0 && (
+                    <div className="mb-3">
+                      <p className="text-sm text-slate-500 mb-2">Gambar yang sudah ada:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {editingPackage.images.map((img, idx) => (
+                          <div key={idx} className="relative group">
+                            <img
+                              src={`${API_BASE}/api/uploads/${img}`}
+                              alt={`Package ${idx + 1}`}
+                              className="w-20 h-20 object-cover rounded-lg border border-stone-200"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteExistingImage(editingPackage.id, img)}
+                              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* New images to upload */}
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {selectedImages.map((file, index) => (
+                      <div key={index} className="relative">
+                        <img
+                          src={URL.createObjectURL(file)}
+                          alt={`Preview ${index + 1}`}
+                          className="w-20 h-20 object-cover rounded-lg border border-violet-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeSelectedImage(index)}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {selectedImages.length < 10 && (
+                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-3 border-2 border-dashed border-violet-300 rounded-xl hover:bg-violet-50 transition-colors">
+                      <Upload className="w-5 h-5 text-violet-500" />
+                      <span className="text-sm text-violet-600 font-medium">Tambah Gambar</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleImageSelect}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                </div>
+
                 <div className="flex gap-3 pt-4">
-                  <Button type="submit" className="flex-1 rounded-full h-12 bg-violet-400 hover:bg-violet-500">
-                    {editingPackage ? 'Update Paket' : 'Buat Paket'}
+                  <Button 
+                    type="submit" 
+                    className="flex-1 rounded-full h-12 bg-violet-400 hover:bg-violet-500"
+                    disabled={uploadingImages}
+                  >
+                    {uploadingImages ? 'Mengupload...' : (editingPackage ? 'Update Paket' : 'Buat Paket')}
                   </Button>
                   <Button
                     type="button"
@@ -257,14 +376,32 @@ export const MUAPackages = () => {
             ) : (
               <div className="grid md:grid-cols-2 gap-4">
                 {packages.map((pkg) => (
-                  <Card key={pkg.id} className="rounded-2xl border border-stone-100 hover:shadow-lg transition-shadow">
+                  <Card key={pkg.id} className="rounded-2xl border border-stone-100 hover:shadow-lg transition-shadow overflow-hidden">
+                    {/* Package Image */}
+                    {pkg.images && pkg.images.length > 0 && (
+                      <div className="h-40 overflow-hidden">
+                        <img
+                          src={`${API_BASE}/api/uploads/${pkg.images[0]}`}
+                          alt={pkg.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
                     <CardContent className="p-6">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1">
                           <h3 className="font-serif text-xl font-semibold text-violet-900 mb-1">{pkg.name}</h3>
-                          <Badge className={`rounded-full ${pkg.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                            {pkg.is_active ? 'Aktif' : 'Tidak Aktif'}
-                          </Badge>
+                          <div className="flex items-center gap-2">
+                            <Badge className={`rounded-full ${pkg.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                              {pkg.is_active ? 'Aktif' : 'Tidak Aktif'}
+                            </Badge>
+                            {pkg.images && pkg.images.length > 0 && (
+                              <Badge className="rounded-full bg-violet-100 text-violet-700">
+                                <Image className="w-3 h-3 mr-1" />
+                                {pkg.images.length} foto
+                              </Badge>
+                            )}
+                          </div>
                         </div>
                         <div className="flex gap-2">
                           <Button
