@@ -551,10 +551,11 @@ async def create_booking(
         raise HTTPException(status_code=400, detail="Cannot book past dates")
     
     # Check for double booking
+    # Prevent double booking for any status except cancelled or rejected
     existing_booking = await db.bookings.find_one({
         "mua_id": package['mua_id'],
         "wedding_date": wedding_date.isoformat(),
-        "status": {"$in": [BookingStatus.PENDING_VERIFICATION, BookingStatus.VERIFIED, "processing"]}
+        "status": {"$nin": [BookingStatus.CANCELLED, BookingStatus.REJECTED]}
     })
     
     if existing_booking:
