@@ -6,7 +6,7 @@ import { Badge } from '../../components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Textarea } from '../../components/ui/textarea';
+import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Plus, Package, Calendar, FileText, Download, Edit, Trash2, DollarSign } from 'lucide-react';
 
