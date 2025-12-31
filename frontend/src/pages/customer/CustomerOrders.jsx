@@ -1,21 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { bookingsAPI, paymentsAPI, bankAccountsAPI } from '../../utils/api';
+import { bookingsAPI, paymentsAPI, bankAccountsAPI, reviewsAPI } from '../../utils/api';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
 import { Label } from '../../components/ui/label';
+import { Textarea } from '../../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { toast } from 'sonner';
-import { Calendar, Package, Upload, CreditCard, X } from 'lucide-react';
+import { Calendar, Package, Upload, Star, Image, X } from 'lucide-react';
 
 export const CustomerOrders = () => {
   const [bookings, setBookings] = useState([]);
   const [banks, setBanks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploadingId, setUploadingId] = useState(null);
+  const [reviewingId, setReviewingId] = useState(null);
   const [selectedBank, setSelectedBank] = useState('');
+  const [reviewForm, setReviewForm] = useState({
+    rating: 5,
+    comment: '',
+    images: [],
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -62,6 +69,52 @@ export const CustomerOrders = () => {
     }
   };
 
+  const handleSubmitReview = async (bookingId) => {
+    try {
+      // Create review
+      const reviewRes = await reviewsAPI.create({
+        booking_id: bookingId,
+        rating: reviewForm.rating,
+        comment: reviewForm.comment,
+      });
+
+      // Upload images if any
+      if (reviewForm.images.length > 0) {
+        const formData = new FormData();
+        reviewForm.images.forEach((file) => {
+          formData.append('files', file);
+        });
+        await reviewsAPI.uploadImages(reviewRes.data.id, formData);
+      }
+
+      toast.success('Review berhasil dikirim! Terima kasih atas ulasannya.');
+      setReviewingId(null);
+      setReviewForm({ rating: 5, comment: '', images: [] });
+      fetchData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Gagal mengirim review');
+    }
+  };
+
+  const handleImageSelect = (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length + reviewForm.images.length > 5) {
+      toast.error('Maksimal 5 foto');
+      return;
+    }
+    setReviewForm({
+      ...reviewForm,
+      images: [...reviewForm.images, ...files],
+    });
+  };
+
+  const removeImage = (index) => {
+    setReviewForm({
+      ...reviewForm,
+      images: reviewForm.images.filter((_, i) => i !== index),
+    });
+  };
+
   const getStatusBadge = (status) => {
     const variants = {
       pending_payment: 'bg-amber-100 text-amber-800',
@@ -85,6 +138,29 @@ export const CustomerOrders = () => {
       <Badge className={`${variants[status]} rounded-full px-3 py-1`}>
         {labels[status]}
       </Badge>
+    );
+  };
+
+  const StarRating = ({ value, onChange }) => {
+    return (
+      <div className="flex gap-1">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            onClick={() => onChange(star)}
+            className="focus:outline-none"
+          >
+            <Star
+              className={`w-8 h-8 transition-colors ${
+                star <= value
+                  ? 'text-yellow-400 fill-yellow-400'
+                  : 'text-slate-300'
+              }`}
+            />
+          </button>
+        ))}
+      </div>
     );
   };
 
@@ -200,10 +276,100 @@ export const CustomerOrders = () => {
                       )}
 
                       {booking.status === 'verified' && (
-                        <div className="bg-green-50 rounded-2xl p-4 border border-green-200">
-                          <p className="text-green-900 font-medium">✓ Pembayaran Terverifikasi</p>
-                          <p className="text-sm text-green-700">Vendor akan menghubungi Anda</p>
-                        </div>
+                        <>
+                          <div className="bg-green-50 rounded-2xl p-4 border border-green-200">
+                            <p className="text-green-900 font-medium">✓ Pembayaran Terverifikasi</p>
+                            <p className="text-sm text-green-700">Vendor akan menghubungi Anda</p>
+                          </div>
+                          
+                          {/* Review Button */}
+                          <Dialog open={reviewingId === booking.id} onOpenChange={(open) => {
+                            if (!open) {
+                              setReviewingId(null);
+                              setReviewForm({ rating: 5, comment: '', images: [] });
+                            }
+                          }}>
+                            <DialogTrigger asChild>
+                              <Button
+                                onClick={() => setReviewingId(booking.id)}
+                                className="rounded-full bg-yellow-500 hover:bg-yellow-600"
+                              >
+                                <Star className="w-4 h-4 mr-2" />
+                                Beri Ulasan
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="bg-white rounded-3xl max-w-lg">
+                              <DialogHeader>
+                                <DialogTitle className="font-serif text-2xl text-violet-900">Beri Ulasan</DialogTitle>
+                              </DialogHeader>
+                              <div className="space-y-6">
+                                <div>
+                                  <Label className="text-slate-700 font-medium mb-3 block">Rating</Label>
+                                  <StarRating
+                                    value={reviewForm.rating}
+                                    onChange={(val) => setReviewForm({ ...reviewForm, rating: val })}
+                                  />
+                                </div>
+
+                                <div>
+                                  <Label className="text-slate-700 font-medium mb-2 block">Komentar</Label>
+                                  <Textarea
+                                    value={reviewForm.comment}
+                                    onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+                                    placeholder="Bagaimana pengalaman Anda dengan vendor ini?"
+                                    className="rounded-xl"
+                                    rows={4}
+                                  />
+                                </div>
+
+                                <div>
+                                  <Label className="text-slate-700 font-medium mb-2 block">
+                                    Foto (Opsional, maks 5 foto)
+                                  </Label>
+                                  <div className="flex flex-wrap gap-2 mb-2">
+                                    {reviewForm.images.map((file, index) => (
+                                      <div key={index} className="relative">
+                                        <img
+                                          src={URL.createObjectURL(file)}
+                                          alt={`Preview ${index + 1}`}
+                                          className="w-20 h-20 object-cover rounded-lg"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => removeImage(index)}
+                                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1"
+                                        >
+                                          <X className="w-3 h-3" />
+                                        </button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  {reviewForm.images.length < 5 && (
+                                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 border border-dashed border-slate-300 rounded-xl hover:bg-slate-50 transition-colors">
+                                      <Image className="w-5 h-5 text-slate-500" />
+                                      <span className="text-sm text-slate-600">Tambah Foto</span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        multiple
+                                        onChange={handleImageSelect}
+                                        className="hidden"
+                                      />
+                                    </label>
+                                  )}
+                                </div>
+
+                                <Button
+                                  onClick={() => handleSubmitReview(booking.id)}
+                                  className="w-full rounded-full bg-violet-400 hover:bg-violet-500"
+                                  disabled={!reviewForm.comment.trim()}
+                                >
+                                  Kirim Ulasan
+                                </Button>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        </>
                       )}
                     </div>
                   </div>
