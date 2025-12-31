@@ -252,7 +252,7 @@ class WeddingPlannerAPITester:
         package_id = packages[0]['id']
         
         # Create booking
-        tomorrow = (date.today() + timedelta(days=30)).isoformat()  # Use 30 days ahead to avoid conflicts
+        booking_date = (date.today() + timedelta(days=30 + self.tests_run)).isoformat()  # Use unique dates based on test count
         booking_data = {
             "package_id": package_id,
             "wedding_date": tomorrow,
