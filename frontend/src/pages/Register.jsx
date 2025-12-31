@@ -44,9 +44,13 @@ export const Register = () => {
     <div className="min-h-screen bg-gradient-to-br from-pink-100 via-stone-50 to-violet-100 flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center space-x-2 mb-4">
-            <Heart className="w-10 h-10 text-violet-400 fill-violet-400" />
-            <span className="font-serif text-3xl font-semibold text-violet-900">WedVendo</span>
+          <Link to="/" className="inline-flex flex-col items-center mb-6">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_wedvendo/artifacts/frktgf8i_WPMSlogo.png" 
+              alt="Majenang Wedding Planner" 
+              className="h-16 w-auto object-contain mb-2"
+            />
+            <span className="font-serif text-2xl font-semibold text-violet-900">Majenang Wedding Planner</span>
           </Link>
           <h2 className="font-serif text-4xl md:text-5xl font-medium text-violet-900 tracking-tight">Daftar Akun</h2>
           <p className="text-slate-600 mt-2">Bergabung dengan marketplace wedding terbaik</p>
