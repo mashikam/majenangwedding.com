@@ -58,6 +58,11 @@ export const AdminReports = () => {
       }
     }
 
+    // Filter by MUA
+    if (selectedMUA !== 'all') {
+      filtered = filtered.filter((b) => b.mua_id === selectedMUA);
+    }
+
     return filtered;
   };
 
