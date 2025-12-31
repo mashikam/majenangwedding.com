@@ -21,6 +21,7 @@ export const UserManagement = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchUsers();
