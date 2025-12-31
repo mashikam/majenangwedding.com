@@ -861,6 +861,52 @@ async def get_all_users(current_user: User = Depends(require_role([UserRole.ADMI
         user['created_at'] = datetime.fromisoformat(user['created_at'])
     return users
 
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    phone: Optional[str] = None
+
+@api_router.put("/admin/users/{user_id}")
+async def update_user(
+    user_id: str,
+    user_data: UserUpdate,
+    current_user: User = Depends(require_role([UserRole.ADMIN]))
+):
+    update_data = {k: v for k, v in user_data.dict(exclude_unset=True).items() if v is not None}
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No data to update")
+    
+    result = await db.users.update_one({"id": user_id}, {"$set": update_data})
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="User not found or no changes made")
+    
+    return {"message": "User updated successfully"}
+
+@api_router.delete("/admin/users/{user_id}")
+async def delete_user(
+    user_id: str,
+    current_user: User = Depends(require_role([UserRole.ADMIN]))
+):
+    # Prevent deleting self
+    if user_id == current_user.id:
+        raise HTTPException(status_code=400, detail="Cannot delete your own account")
+    
+    # Check if user exists
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # If MUA, delete their profile and packages
+    if user['role'] == UserRole.MUA:
+        await db.mua_profiles.delete_many({"user_id": user_id})
+        await db.packages.delete_many({"mua_id": user_id})
+    
+    # Delete user
+    await db.users.delete_one({"id": user_id})
+    
+    return {"message": "User deleted successfully"}
+
 @api_router.get("/admin/stats")
 async def get_admin_stats(current_user: User = Depends(require_role([UserRole.ADMIN]))):
     total_customers = await db.users.count_documents({"role": UserRole.CUSTOMER})
