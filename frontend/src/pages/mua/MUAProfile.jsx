@@ -51,13 +51,21 @@ export const MUAProfile = () => {
     }
   };
 
-  if (loading) return <div className="p-8">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="flex">
+        <MUASidebar />
+        <div className="flex-1 p-8">Loading...</div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-stone-50 py-12">
-      <div className="max-w-4xl mx-auto px-6 md:px-12">
-        <h1 data-testid="mua-profile-title" className="font-serif text-5xl font-medium text-violet-900 mb-8">
-          Profil MUA
+    <div className="flex min-h-screen bg-stone-50">
+      <MUASidebar />
+      <div className="flex-1 p-8">
+        <h1 data-testid="mua-profile-title" className="font-serif text-4xl font-medium text-violet-900 mb-8">
+          Profil Bisnis
         </h1>
 
         <Card className="rounded-3xl border border-stone-100 shadow-md">
