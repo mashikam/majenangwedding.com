@@ -94,99 +94,98 @@ function AppRoutes() {
           }
         />
           
-          {/* MUA Routes */}
-          <Route
-            path="/mua"
-            element={
-              <ProtectedRoute allowedRoles={['mua']}>
-                <MUADashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mua/profile"
-            element={
-              <ProtectedRoute allowedRoles={['mua']}>
-                <MUAProfile />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mua/packages"
-            element={
-              <ProtectedRoute allowedRoles={['mua']}>
-                <MUAPackages />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mua/bookings"
-            element={
-              <ProtectedRoute allowedRoles={['mua']}>
-                <MUABookings />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mua/reports"
-            element={
-              <ProtectedRoute allowedRoles={['mua']}>
-                <MUAReports />
-              </ProtectedRoute>
-            }
-          />
+        {/* MUA Routes */}
+        <Route
+          path="/mua"
+          element={
+            <ProtectedRoute allowedRoles={['mua']}>
+              <MUADashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mua/profile"
+          element={
+            <ProtectedRoute allowedRoles={['mua']}>
+              <MUAProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mua/packages"
+          element={
+            <ProtectedRoute allowedRoles={['mua']}>
+              <MUAPackages />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mua/bookings"
+          element={
+            <ProtectedRoute allowedRoles={['mua']}>
+              <MUABookings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mua/reports"
+          element={
+            <ProtectedRoute allowedRoles={['mua']}>
+              <MUAReports />
+            </ProtectedRoute>
+          }
+        />
           
-          {/* Admin Routes */}
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <AdminDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/users"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <UserManagement />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/packages"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <AdminPackages />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/bookings"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <AdminBookings />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/reports"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <AdminReports />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/settings"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <AdminSettings />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
-      </ConditionalNavbar>
+        {/* Admin Routes */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <UserManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/packages"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminPackages />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/bookings"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminBookings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminReports />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminSettings />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
       <Toaster />
     </>
   );
