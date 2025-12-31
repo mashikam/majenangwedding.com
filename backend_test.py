@@ -341,7 +341,7 @@ class WeddingPlannerAPITester:
             return False
 
         package_id = packages[0]['id']
-        tomorrow = (date.today() + timedelta(days=2)).isoformat()
+        tomorrow = (date.today() + timedelta(days=60)).isoformat()  # Use 60 days ahead to avoid conflicts
         
         # First booking
         booking_data = {
