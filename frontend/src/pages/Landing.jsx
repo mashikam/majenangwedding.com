@@ -102,7 +102,7 @@ export const Landing = () => {
             Siap Merencanakan Pernikahan Impian?
           </h2>
           <p className="text-slate-600 text-lg mb-8">
-            Bergabung dengan ribuan pasangan yang telah mempercayai WedVendo untuk hari spesial mereka.
+            Bergabung dengan ribuan pasangan yang telah mempercayai Majenang Wedding Planner untuk hari spesial mereka.
           </p>
           <Button
             data-testid="cta-register-button"
