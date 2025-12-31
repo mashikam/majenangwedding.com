@@ -1059,7 +1059,7 @@ async def initialize_system():
         admin_id = str(uuid.uuid4())
         admin_doc = {
             "id": admin_id,
-            "email": "admin@wedvendo.com",
+            "email": "admin@majenangwedding.com",
             "full_name": "Administrator",
             "phone": "081234567890",
             "role": UserRole.ADMIN,
@@ -1079,7 +1079,7 @@ async def initialize_system():
         ]
         await db.bank_accounts.insert_many(banks)
     
-    return {"message": "System initialized", "admin_email": "admin@wedvendo.com", "admin_password": "admin123"}
+    return {"message": "System initialized", "admin_email": "admin@majenangwedding.com", "admin_password": "admin123"}
 
 # Include the router in the main app
 app.include_router(api_router)
