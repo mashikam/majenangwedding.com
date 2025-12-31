@@ -55,7 +55,7 @@ export const Landing = () => {
         <div className="max-w-7xl mx-auto px-6 md:px-12">
           <div className="text-center mb-16">
             <h2 className="font-serif text-4xl md:text-5xl font-medium text-violet-900 tracking-tight mb-4">
-              Kenapa Pilih WedVendo?
+              Kenapa Pilih Majenang Wedding Planner?
             </h2>
             <p className="text-slate-600 text-lg">Platform marketplace wedding terpercaya di Indonesia</p>
           </div>
