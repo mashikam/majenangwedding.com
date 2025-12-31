@@ -238,14 +238,32 @@ export const AdminPackages = () => {
                         <p className="text-2xl font-bold text-violet-900">Rp {pkg.price.toLocaleString('id-ID')}</p>
                         <p className="text-xs text-slate-500">{pkg.duration_hours} jam</p>
                       </div>
-                      <Button
-                        onClick={() => navigate(`/packages/${pkg.id}`)}
-                        variant="ghost"
-                        size="sm"
-                        className="rounded-full"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => handleEdit(pkg)}
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full h-9 w-9 p-0"
+                        >
+                          <Edit className="w-4 h-4 text-violet-600" />
+                        </Button>
+                        <Button
+                          onClick={() => handleDelete(pkg.id)}
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full h-9 w-9 p-0 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4 text-red-600" />
+                        </Button>
+                        <Button
+                          onClick={() => navigate(`/packages/${pkg.id}`)}
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full h-9 w-9 p-0"
+                        >
+                          <Eye className="w-4 h-4 text-slate-600" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
