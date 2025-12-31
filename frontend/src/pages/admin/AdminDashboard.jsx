@@ -70,31 +70,10 @@ export const AdminDashboard = () => {
   const pendingBookings = bookings.filter(b => b.status === 'pending_verification');
 
   return (
-    <div className="min-h-screen bg-stone-50 py-12">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="mb-8 flex items-center justify-between">
-          <h1 data-testid="admin-dashboard-title" className="font-serif text-5xl font-medium text-violet-900">Admin Dashboard</h1>
-          <div className="flex gap-3">
-            <Button
-              data-testid="user-management-button"
-              onClick={() => navigate('/admin/users')}
-              variant="outline"
-              className="rounded-full border-violet-200 hover:bg-violet-50"
-            >
-              <Users className="w-4 h-4 mr-2" />
-              Kelola User
-            </Button>
-            <Button
-              data-testid="reports-button"
-              onClick={() => navigate('/admin/reports')}
-              variant="outline"
-              className="rounded-full border-violet-200 hover:bg-violet-50"
-            >
-              <FileText className="w-4 h-4 mr-2" />
-              Laporan Keuangan
-            </Button>
-          </div>
-        </div>
+    <div className="flex min-h-screen bg-stone-50">
+      <AdminSidebar />
+      <div className="flex-1 p-8">
+        <h1 data-testid="admin-dashboard-title" className="font-serif text-4xl font-medium text-violet-900 mb-8">Dashboard Overview</h1>
 
         {/* Stats Cards */}
         <div className="grid md:grid-cols-4 gap-6 mb-12">
