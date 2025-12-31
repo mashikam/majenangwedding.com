@@ -94,9 +94,20 @@ export const UserManagement = () => {
   return (
     <div className="min-h-screen bg-stone-50 py-12">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <h1 data-testid="user-management-title" className="font-serif text-5xl font-medium text-violet-900 mb-8">
-          Manajemen User
-        </h1>
+        <div className="mb-8 flex items-center gap-4">
+          <Button
+            data-testid="back-to-dashboard-button"
+            onClick={() => navigate('/admin')}
+            variant="ghost"
+            className="rounded-full"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Kembali
+          </Button>
+          <h1 data-testid="user-management-title" className="font-serif text-5xl font-medium text-violet-900">
+            Manajemen User
+          </h1>
+        </div>
 
         {/* Stats Cards */}
         <div className="grid md:grid-cols-4 gap-6 mb-8">
