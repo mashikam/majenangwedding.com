@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MUASidebar } from '../../components/MUASidebar';
 import { muaAPI } from '../../utils/api';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
