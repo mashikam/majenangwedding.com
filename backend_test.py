@@ -255,7 +255,7 @@ class WeddingPlannerAPITester:
         booking_date = (date.today() + timedelta(days=30 + self.tests_run)).isoformat()  # Use unique dates based on test count
         booking_data = {
             "package_id": package_id,
-            "wedding_date": tomorrow,
+            "wedding_date": booking_date,
             "notes": "Test booking for automated testing"
         }
         
