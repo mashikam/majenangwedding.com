@@ -126,22 +126,12 @@ export const MUADashboard = () => {
   if (loading) return <div className="p-8">Loading...</div>;
 
   return (
-    <div className="min-h-screen bg-stone-50 py-12">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="mb-12 flex items-center justify-between">
-          <div>
-            <h1 data-testid="mua-dashboard-title" className="font-serif text-5xl font-medium text-violet-900 mb-2">Dashboard MUA</h1>
-            <p className="text-slate-600 text-lg">Selamat datang, {profile?.business_name}</p>
-          </div>
-          <Button
-            data-testid="view-profile-button"
-            onClick={() => navigate('/mua/profile')}
-            variant="outline"
-            className="rounded-full border-violet-200 hover:bg-violet-50"
-          >
-            <User className="w-4 h-4 mr-2" />
-            Kelola Profil
-          </Button>
+    <div className="flex min-h-screen bg-stone-50">
+      <MUASidebar />
+      <div className="flex-1 p-8">
+        <div className="mb-8">
+          <h1 data-testid="mua-dashboard-title" className="font-serif text-4xl font-medium text-violet-900 mb-2">Dashboard Overview</h1>
+          <p className="text-slate-600 text-lg">Selamat datang, {profile?.business_name}</p>
         </div>
 
         {/* Stats Cards */}
