@@ -117,12 +117,16 @@ export const Landing = () => {
       {/* Footer */}
       <footer className="bg-violet-900 text-white py-12">
         <div className="max-w-7xl mx-auto px-6 md:px-12 text-center">
-          <div className="flex items-center justify-center space-x-2 mb-4">
-            <Heart className="w-8 h-8 text-violet-400 fill-violet-400" />
-            <span className="font-serif text-2xl font-semibold">WedVendo</span>
+          <div className="flex items-center justify-center space-x-3 mb-4">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_wedvendo/artifacts/frktgf8i_WPMSlogo.png" 
+              alt="Majenang Wedding Planner" 
+              className="h-10 w-auto object-contain brightness-0 invert"
+            />
+            <span className="font-serif text-2xl font-semibold">Majenang Wedding Planner</span>
           </div>
           <p className="text-violet-200">
-            © 2025 WedVendo. Marketplace Wedding Terpercaya.
+            © 2025 Majenang Wedding Planner. Marketplace Wedding Terpercaya.
           </p>
         </div>
       </footer>
