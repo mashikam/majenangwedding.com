@@ -17,11 +17,13 @@ import { MUADashboard } from "./pages/mua/MUADashboard";
 import { MUAProfile } from "./pages/mua/MUAProfile";
 import { MUAPackages } from "./pages/mua/MUAPackages";
 import { MUABookings } from "./pages/mua/MUABookings";
+import { MUAReports } from "./pages/mua/MUAReports";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import { UserManagement } from "./pages/admin/UserManagement";
 import { AdminReports } from "./pages/admin/AdminReports";
 import { AdminPackages } from "./pages/admin/AdminPackages";
 import { AdminBookings } from "./pages/admin/AdminBookings";
+import { AdminSettings } from "./pages/admin/AdminSettings";
 
 // Protected Route Component
 const ProtectedRoute = ({ children, allowedRoles }) => {
