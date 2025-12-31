@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AdminSidebar } from '../../components/AdminSidebar';
-import { packagesAPI } from '../../utils/api';
+import { packagesAPI, adminPackagesAPI } from '../../utils/api';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
@@ -10,9 +10,8 @@ import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { toast } from 'sonner';
-import { Package, Search, MapPin, Eye, Edit, Trash2, Plus } from 'lucide-react';
+import { Package, Search, MapPin, Eye, Edit, Trash2, Plus, Upload, X, Image } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 
 export const AdminPackages = () => {
   const [packages, setPackages] = useState([]);
@@ -23,6 +22,8 @@ export const AdminPackages = () => {
   const [showDialog, setShowDialog] = useState(false);
   const [editingPackage, setEditingPackage] = useState(null);
   const [isAddMode, setIsAddMode] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
   const [packageForm, setPackageForm] = useState({
     mua_id: '',
     name: '',
@@ -33,6 +34,8 @@ export const AdminPackages = () => {
     is_active: true,
   });
   const navigate = useNavigate();
+
+  const API_BASE = process.env.REACT_APP_BACKEND_URL;
 
   useEffect(() => {
     fetchPackages();
@@ -56,11 +59,7 @@ export const AdminPackages = () => {
 
   const fetchMuas = async () => {
     try {
-      const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
-      const token = localStorage.getItem('token');
-      const res = await axios.get(`${API_BASE}/admin/muas`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await adminPackagesAPI.getMUAs();
       setMuas(res.data);
     } catch (error) {
       console.error('Failed to fetch MUAs:', error);
@@ -84,8 +83,7 @@ export const AdminPackages = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
-      const token = localStorage.getItem('token');
+      let packageId;
 
       if (isAddMode) {
         // Create new package
@@ -98,9 +96,8 @@ export const AdminPackages = () => {
           includes: packageForm.includes.split('\n').filter((i) => i.trim()),
         };
 
-        await axios.post(`${API_BASE}/admin/packages`, data, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const res = await adminPackagesAPI.create(data);
+        packageId = res.data.id;
         toast.success('Paket berhasil dibuat');
       } else if (editingPackage) {
         // Update existing package
@@ -113,12 +110,26 @@ export const AdminPackages = () => {
           is_active: packageForm.is_active,
         };
 
-        await axios.put(
-          `${API_BASE}/admin/packages/${editingPackage.id}`,
-          data,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+        await adminPackagesAPI.update(editingPackage.id, data);
+        packageId = editingPackage.id;
         toast.success('Paket berhasil diupdate');
+      }
+
+      // Upload images if any selected
+      if (selectedImages.length > 0 && packageId) {
+        setUploadingImages(true);
+        const imageFormData = new FormData();
+        selectedImages.forEach((file) => {
+          imageFormData.append('files', file);
+        });
+        
+        try {
+          await adminPackagesAPI.uploadImages(packageId, imageFormData);
+          toast.success('Gambar berhasil diupload');
+        } catch (imgError) {
+          toast.error('Gagal upload gambar');
+        }
+        setUploadingImages(false);
       }
 
       handleCloseDialog();
@@ -131,6 +142,7 @@ export const AdminPackages = () => {
   const handleAdd = () => {
     setIsAddMode(true);
     setEditingPackage(null);
+    setSelectedImages([]);
     setPackageForm({
       mua_id: '',
       name: '',
@@ -146,6 +158,7 @@ export const AdminPackages = () => {
   const handleEdit = (pkg) => {
     setIsAddMode(false);
     setEditingPackage(pkg);
+    setSelectedImages([]);
     setPackageForm({
       mua_id: pkg.mua_id,
       name: pkg.name,
@@ -162,14 +175,7 @@ export const AdminPackages = () => {
     if (!window.confirm('Yakin ingin menghapus paket ini?')) return;
 
     try {
-      const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
-      const token = localStorage.getItem('token');
-
-      await axios.delete(
-        `${API_BASE}/admin/packages/${packageId}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
+      await adminPackagesAPI.delete(packageId);
       toast.success('Paket berhasil dihapus');
       fetchPackages();
     } catch (error) {
@@ -181,7 +187,21 @@ export const AdminPackages = () => {
     setShowDialog(false);
     setEditingPackage(null);
     setIsAddMode(false);
+    setSelectedImages([]);
     setPackageForm({ mua_id: '', name: '', description: '', price: '', duration_hours: '', includes: '', is_active: true });
+  };
+
+  const handleImageSelect = (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length + selectedImages.length > 10) {
+      toast.error('Maksimal 10 gambar');
+      return;
+    }
+    setSelectedImages([...selectedImages, ...files]);
+  };
+
+  const removeSelectedImage = (index) => {
+    setSelectedImages(selectedImages.filter((_, i) => i !== index));
   };
 
   if (loading) {
@@ -306,9 +326,72 @@ export const AdminPackages = () => {
                 />
               </div>
 
+              {/* Image Upload Section */}
+              <div>
+                <Label className="text-slate-700 font-medium mb-2 block">
+                  Gambar Paket (Maks 10 gambar)
+                </Label>
+                
+                {/* Existing images for editing */}
+                {editingPackage && editingPackage.images && editingPackage.images.length > 0 && (
+                  <div className="mb-3">
+                    <p className="text-sm text-slate-500 mb-2">Gambar yang sudah ada:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {editingPackage.images.map((img, idx) => (
+                        <div key={idx} className="relative">
+                          <img
+                            src={`${API_BASE}/api/uploads/${img}`}
+                            alt={`Package ${idx + 1}`}
+                            className="w-20 h-20 object-cover rounded-lg border border-stone-200"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* New images to upload */}
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {selectedImages.map((file, index) => (
+                    <div key={index} className="relative">
+                      <img
+                        src={URL.createObjectURL(file)}
+                        alt={`Preview ${index + 1}`}
+                        className="w-20 h-20 object-cover rounded-lg border border-violet-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeSelectedImage(index)}
+                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {selectedImages.length < 10 && (
+                  <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-3 border-2 border-dashed border-violet-300 rounded-xl hover:bg-violet-50 transition-colors">
+                    <Upload className="w-5 h-5 text-violet-500" />
+                    <span className="text-sm text-violet-600 font-medium">Tambah Gambar</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImageSelect}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+
               <div className="flex gap-3 pt-4">
-                <Button type="submit" className="flex-1 rounded-full h-12 bg-violet-400 hover:bg-violet-500">
-                  {isAddMode ? 'Tambah Paket' : 'Update Paket'}
+                <Button 
+                  type="submit" 
+                  className="flex-1 rounded-full h-12 bg-violet-400 hover:bg-violet-500"
+                  disabled={uploadingImages}
+                >
+                  {uploadingImages ? 'Mengupload...' : (isAddMode ? 'Tambah Paket' : 'Update Paket')}
                 </Button>
                 <Button
                   type="button"
@@ -386,20 +469,40 @@ export const AdminPackages = () => {
                     key={pkg.id}
                     className="flex items-center justify-between p-4 bg-stone-50 rounded-2xl hover:bg-stone-100 transition-colors"
                   >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="font-semibold text-violet-900 text-lg">{pkg.name}</h3>
-                        <Badge className={`rounded-full ${pkg.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                          {pkg.is_active ? 'Aktif' : 'Tidak Aktif'}
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-slate-600 mb-2 line-clamp-1">{pkg.description}</p>
-                      {pkg.mua_profile && (
-                        <div className="flex items-center text-sm text-slate-500">
-                          <MapPin className="w-4 h-4 mr-1" />
-                          <span>{pkg.mua_profile.business_name} • {pkg.mua_profile.location}</span>
+                    <div className="flex items-center gap-4 flex-1">
+                      {/* Package Thumbnail */}
+                      {pkg.images && pkg.images.length > 0 ? (
+                        <img
+                          src={`${API_BASE}/api/uploads/${pkg.images[0]}`}
+                          alt={pkg.name}
+                          className="w-16 h-16 object-cover rounded-xl"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 bg-violet-100 rounded-xl flex items-center justify-center">
+                          <Package className="w-6 h-6 text-violet-400" />
                         </div>
                       )}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-1">
+                          <h3 className="font-semibold text-violet-900 text-lg">{pkg.name}</h3>
+                          <Badge className={`rounded-full ${pkg.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                            {pkg.is_active ? 'Aktif' : 'Tidak Aktif'}
+                          </Badge>
+                          {pkg.images && pkg.images.length > 0 && (
+                            <Badge className="rounded-full bg-violet-100 text-violet-700">
+                              <Image className="w-3 h-3 mr-1" />
+                              {pkg.images.length}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-slate-600 mb-1 line-clamp-1">{pkg.description}</p>
+                        {pkg.mua_profile && (
+                          <div className="flex items-center text-sm text-slate-500">
+                            <MapPin className="w-4 h-4 mr-1" />
+                            <span>{pkg.mua_profile.business_name} • {pkg.mua_profile.location}</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                     <div className="text-right flex items-center gap-4">
                       <div>
