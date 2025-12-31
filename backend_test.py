@@ -85,10 +85,25 @@ class WeddingPlannerAPITester:
             "POST",
             "auth/login",
             200,
-            data={"email": "admin@wedvendo.com", "password": "admin123"}
+            data={"email": "admin@majenangwedding.com", "password": "admin123"}
         )
         if success and 'access_token' in response:
             self.admin_token = response['access_token']
+            return True
+        return False
+
+    def test_mua_login(self):
+        """Test MUA login with existing credentials"""
+        print("\n💄 Testing MUA Authentication...")
+        success, response = self.run_test(
+            "MUA Login",
+            "POST",
+            "auth/login",
+            200,
+            data={"email": "mua@majenangwedding.com", "password": "mua123"}
+        )
+        if success and 'access_token' in response:
+            self.mua_token = response['access_token']
             return True
         return False
 
