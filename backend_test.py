@@ -693,7 +693,7 @@ class WeddingPlannerAPITester:
             return False
             
         package_id = packages[0]['id']
-        future_date = (date.today() + timedelta(days=5)).isoformat()
+        future_date = (date.today() + timedelta(days=90)).isoformat()  # Use 90 days ahead to avoid conflicts
         
         booking_data = {
             "package_id": package_id,
