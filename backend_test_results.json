@@ -1,0 +1,118 @@
+{
+  "summary": {
+    "tests_run": 18,
+    "tests_passed": 17,
+    "success_rate": 94.44444444444444,
+    "timestamp": "2025-12-31T03:39:48.409398"
+  },
+  "detailed_results": [
+    {
+      "test_name": "System Initialization",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:47.051351"
+    },
+    {
+      "test_name": "Admin Login",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:47.318895"
+    },
+    {
+      "test_name": "Customer Registration",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:47.580141"
+    },
+    {
+      "test_name": "MUA Registration",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:47.870059"
+    },
+    {
+      "test_name": "Get Bank Accounts",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:47.910955"
+    },
+    {
+      "test_name": "Bank Accounts Available",
+      "success": true,
+      "details": "Found 4 bank accounts",
+      "timestamp": "2025-12-31T03:39:47.911618"
+    },
+    {
+      "test_name": "Create Package",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:47.978236"
+    },
+    {
+      "test_name": "Get All Packages",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:48.018396"
+    },
+    {
+      "test_name": "Packages List",
+      "success": true,
+      "details": "Found 1 packages",
+      "timestamp": "2025-12-31T03:39:48.019005"
+    },
+    {
+      "test_name": "Get Package Detail",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:48.092445"
+    },
+    {
+      "test_name": "Get Packages for Booking",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:48.131352"
+    },
+    {
+      "test_name": "Create Booking",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:48.219658"
+    },
+    {
+      "test_name": "Get Customer Bookings",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:48.259012"
+    },
+    {
+      "test_name": "Get Admin Stats",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:48.297030"
+    },
+    {
+      "test_name": "Admin Stats Fields",
+      "success": true,
+      "details": "All required fields present: ['total_customers', 'total_muas', 'total_bookings', 'total_revenue']",
+      "timestamp": "2025-12-31T03:39:48.297680"
+    },
+    {
+      "test_name": "Get Packages for Double Booking Test",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:48.332679"
+    },
+    {
+      "test_name": "First Booking for Same Date",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T03:39:48.373181"
+    },
+    {
+      "test_name": "Second Booking Same Date (Should Fail)",
+      "success": false,
+      "details": "Expected 400, got 200",
+      "timestamp": "2025-12-31T03:39:48.408563"
+    }
+  ]
+}
