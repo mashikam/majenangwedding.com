@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { NotificationBell } from './NotificationBell';
 import { 
   LayoutDashboard, 
   Users, 
@@ -49,16 +50,19 @@ export const AdminSidebar = () => {
           />
           <span className="font-serif text-lg font-semibold text-violet-900">Admin Panel</span>
         </Link>
-        <div className="flex items-center space-x-3">
-          <div className="w-12 h-12 rounded-full bg-violet-100 flex items-center justify-center">
-            <span className="text-violet-900 font-semibold text-lg">
-              {user?.full_name?.charAt(0).toUpperCase()}
-            </span>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-12 h-12 rounded-full bg-violet-100 flex items-center justify-center">
+              <span className="text-violet-900 font-semibold text-lg">
+                {user?.full_name?.charAt(0).toUpperCase()}
+              </span>
+            </div>
+            <div>
+              <p className="font-semibold text-violet-900 text-sm">{user?.full_name}</p>
+              <p className="text-xs text-slate-500">Administrator</p>
+            </div>
           </div>
-          <div>
-            <p className="font-semibold text-violet-900 text-sm">{user?.full_name}</p>
-            <p className="text-xs text-slate-500">Administrator</p>
-          </div>
+          <NotificationBell />
         </div>
       </div>
 
