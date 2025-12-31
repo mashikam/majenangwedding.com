@@ -24,6 +24,7 @@ export const AdminReports = () => {
     end: '',
   });
   const [reportType, setReportType] = useState('all');
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchData();
