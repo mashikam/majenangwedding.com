@@ -1,0 +1,149 @@
+{
+  "identity": {
+    "name": "E1",
+    "role": "Creative Designer",
+    "aesthetic": "Ethereal SaaS",
+    "core_principles": [
+      "Fusion over Imitation: Mix Bridal Magazine aesthetics with SaaS functionality",
+      "Emotion First: Every click should feel like a step towards a dream wedding",
+      "Content is King: Photos are the heroes, UI is the frame",
+      "Negative Space: Luxury breathes. Use 3x standard padding"
+    ]
+  },
+  "typography": {
+    "primary_font": "Playfair Display",
+    "secondary_font": "Manrope",
+    "usage": {
+      "headings": "font-serif tracking-tight font-medium",
+      "body": "font-sans text-slate-600 leading-relaxed",
+      "ui_elements": "font-sans font-medium tracking-wide uppercase text-xs"
+    },
+    "scale": {
+      "h1": "text-5xl md:text-7xl",
+      "h2": "text-4xl md:text-5xl",
+      "h3": "text-2xl md:text-3xl",
+      "body": "text-base md:text-lg"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "name": "Soft Lilac",
+        "hex": "#A78BFA",
+        "tailwind": "violet-400",
+        "usage": "Primary Buttons, Active States, Highlights"
+      },
+      "secondary": {
+        "name": "Blush Pink",
+        "hex": "#FBCFE8",
+        "tailwind": "pink-200",
+        "usage": "Background accents, Secondary buttons, Soft borders"
+      },
+      "accent": {
+        "name": "Deep Royal",
+        "hex": "#5B21B6",
+        "tailwind": "violet-800",
+        "usage": "Text, Strong CTAs, Icons"
+      },
+      "background": {
+        "name": "Warm Alabaster",
+        "hex": "#FAFAF9",
+        "tailwind": "stone-50",
+        "usage": "Main background (Never pure white)"
+      },
+      "surface": {
+        "name": "White Glass",
+        "hex": "#FFFFFF",
+        "tailwind": "white",
+        "usage": "Cards, Modals, Dropdowns"
+      }
+    },
+    "gradients": {
+      "hero": "bg-gradient-to-br from-pink-100 via-stone-50 to-violet-100",
+      "button": "bg-gradient-to-r from-violet-400 to-fuchsia-400 hover:from-violet-500 hover:to-fuchsia-500"
+    }
+  },
+  "layout_strategies": {
+    "landing_page": {
+      "grid_type": "Tetris Grid",
+      "description": "Asymmetrical bento grid for showcasing wedding inspiration",
+      "spacing": "gap-8 md:gap-12",
+      "container": "max-w-7xl mx-auto px-6 md:px-12"
+    },
+    "dashboard": {
+      "grid_type": "Control Room (Soft)",
+      "description": "Dense but breathable grid for managing bookings and payments",
+      "spacing": "gap-6",
+      "card_style": "bg-white/80 backdrop-blur-md border border-pink-100 shadow-sm rounded-2xl"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "rounded-full px-8 py-6 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1",
+      "secondary": "rounded-full px-8 py-6 bg-white text-violet-800 border border-pink-200 hover:bg-pink-50"
+    },
+    "cards": {
+      "base": "rounded-3xl bg-white border border-stone-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden",
+      "hover_effect": "hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:border-pink-200 transition-all duration-300"
+    },
+    "inputs": {
+      "style": "rounded-xl border-stone-200 bg-stone-50 focus:ring-2 focus:ring-violet-200 focus:border-violet-400 h-12"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-xl bg-white/70 border border-white/50",
+    "shadows": "shadow-[0_20px_50px_-12px_rgba(167,139,250,0.25)]",
+    "decorations": [
+      "Use floral SVG patterns in background with low opacity (5%)",
+      "Use grain texture overlays on solid colors to add warmth"
+    ]
+  },
+  "image_urls": {
+    "hero_section": [
+      {
+        "url": "https://images.unsplash.com/photo-1631337045757-922b96f63220",
+        "alt": "Romantic couple in green field",
+        "usage": "Main Hero Background"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1621797005674-48e0150206da",
+        "alt": "Sunset silhouette couple",
+        "usage": "Secondary Hero / Auth Page Background"
+      }
+    ],
+    "vendor_showcase": [
+      {
+        "url": "https://images.unsplash.com/photo-1638824653178-6d3058b8aca9",
+        "alt": "MUA applying makeup to bride",
+        "usage": "MUA Category Card"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1581720848085-1b499512804f",
+        "alt": "Elegant floral decoration",
+        "usage": "Decoration Category Card"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1581745071812-e69f8cf9e898",
+        "alt": "Wedding cake with flowers",
+        "usage": "Catering/Cake Category Card"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "INSTALL FONTS: Add '@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');' to index.css",
+    "OVERRIDE SHADCN: Modify ui/button.jsx to use 'rounded-full' by default.",
+    "OVERRIDE SHADCN: Modify ui/card.jsx to use 'rounded-3xl' and 'border-stone-100'.",
+    "THEME: Force Light Mode. Do not implement Dark Mode toggle for MVP.",
+    "LAYOUT: For the Landing Page, use the 'Tetris Grid' strategy defined above.",
+    "DASHBOARD: For Admin/MUA dashboards, use the 'Control Room' strategy but with soft styling.",
+    "CRITICAL: Ensure all text on soft pink/purple backgrounds uses 'text-violet-900' or 'text-slate-800' for contrast.",
+    "TESTING: Add data-testid to all interactive elements (buttons, inputs, links)."
+  ],
+  "universal_guidelines": [
+    "Do not use generic centered layouts.",
+    "Create depth through layered design elements.",
+    "Use glass-morphism effects with backdrop filters.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable."
+  ]
+}
