@@ -128,6 +128,14 @@ function AppRoutes() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/mua/reports"
+            element={
+              <ProtectedRoute allowedRoles={['mua']}>
+                <MUAReports />
+              </ProtectedRoute>
+            }
+          />
           
           {/* Admin Routes */}
           <Route
