@@ -496,6 +496,35 @@ async def delete_package(
         raise HTTPException(status_code=404, detail="Package not found")
     return {"message": "Package deleted"}
 
+# Admin package management endpoints
+@api_router.put("/admin/packages/{package_id}")
+async def admin_update_package(
+    package_id: str,
+    package_data: PackageUpdate,
+    current_user: User = Depends(require_role([UserRole.ADMIN]))
+):
+    update_data = {k: v for k, v in package_data.dict(exclude_unset=True).items() if v is not None}
+    
+    if update_data:
+        await db.packages.update_one({"id": package_id}, {"$set": update_data})
+    
+    updated_package = await db.packages.find_one({"id": package_id}, {"_id": 0})
+    if not updated_package:
+        raise HTTPException(status_code=404, detail="Package not found")
+    
+    updated_package['created_at'] = datetime.fromisoformat(updated_package['created_at'])
+    return Package(**updated_package)
+
+@api_router.delete("/admin/packages/{package_id}")
+async def admin_delete_package(
+    package_id: str,
+    current_user: User = Depends(require_role([UserRole.ADMIN]))
+):
+    result = await db.packages.delete_one({"id": package_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Package not found")
+    return {"message": "Package deleted by admin"}
+
 # ==================== MUA PROFILE ENDPOINTS ====================
 
 @api_router.get("/mua/profile", response_model=MUAProfile)
