@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MUASidebar } from '../../components/MUASidebar';
 import { muaAPI, bookingsAPI, reportsAPI } from '../../utils/api';
 import { Button } from '../../components/ui/button';
@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { toast } from 'sonner';
-import { FileText, Download, Calendar, DollarSign, TrendingUp } from 'lucide-react';
+import { FileText, Download, Calendar, DollarSign, TrendingUp, Printer } from 'lucide-react';
 
 export const MUAReports = () => {
   const [profile, setProfile] = useState(null);
@@ -16,6 +16,7 @@ export const MUAReports = () => {
     start: '',
     end: '',
   });
+  const printRef = useRef(null);
 
   useEffect(() => {
     fetchData();
@@ -90,6 +91,107 @@ export const MUAReports = () => {
     }
   };
 
+  const handlePrint = () => {
+    const printContent = printRef.current;
+    const originalContents = document.body.innerHTML;
+    
+    const printStyles = `
+      <style>
+        @media print {
+          body { font-family: Arial, sans-serif; padding: 20px; }
+          .print-header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #5B21B6; padding-bottom: 20px; }
+          .print-header h1 { color: #5B21B6; margin: 0; font-size: 24px; }
+          .print-header p { color: #666; margin: 5px 0; }
+          .print-stats { display: flex; justify-content: space-between; margin-bottom: 30px; }
+          .print-stat { text-align: center; padding: 15px; background: #f5f3ff; border-radius: 8px; flex: 1; margin: 0 10px; }
+          .print-stat h3 { color: #5B21B6; font-size: 24px; margin: 0; }
+          .print-stat p { color: #666; font-size: 12px; margin: 5px 0 0 0; }
+          .print-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          .print-table th, .print-table td { border: 1px solid #ddd; padding: 12px 8px; text-align: left; }
+          .print-table th { background: #5B21B6; color: white; }
+          .print-table tr:nth-child(even) { background: #f9fafb; }
+          .print-table .price { text-align: right; font-weight: bold; }
+          .print-footer { margin-top: 30px; text-align: center; color: #666; font-size: 12px; border-top: 1px solid #ddd; padding-top: 20px; }
+          .no-print { display: none !important; }
+        }
+      </style>
+    `;
+    
+    const stats = calculateStats();
+    const filteredBookings = getFilteredBookings();
+    const dateRangeText = dateRange.start && dateRange.end 
+      ? `Periode: ${new Date(dateRange.start).toLocaleDateString('id-ID')} - ${new Date(dateRange.end).toLocaleDateString('id-ID')}`
+      : 'Semua Periode';
+    
+    const printHTML = `
+      ${printStyles}
+      <div class="print-header">
+        <h1>Laporan Keuangan</h1>
+        <p><strong>${profile?.business_name || 'MUA'}</strong></p>
+        <p>${dateRangeText}</p>
+        <p>Dicetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+      </div>
+      
+      <div class="print-stats">
+        <div class="print-stat">
+          <h3>${stats.totalBookings}</h3>
+          <p>Total Transaksi</p>
+        </div>
+        <div class="print-stat">
+          <h3>Rp ${stats.totalRevenue.toLocaleString('id-ID')}</h3>
+          <p>Total Pendapatan</p>
+        </div>
+        <div class="print-stat">
+          <h3>Rp ${stats.avgTransaction.toLocaleString('id-ID', { maximumFractionDigits: 0 })}</h3>
+          <p>Rata-rata per Transaksi</p>
+        </div>
+      </div>
+      
+      <h2 style="color: #5B21B6; margin-bottom: 10px;">Detail Transaksi Terverifikasi</h2>
+      
+      ${filteredBookings.length === 0 ? '<p style="color: #666; text-align: center; padding: 40px;">Tidak ada transaksi dalam periode ini</p>' : `
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Paket</th>
+              <th>Customer</th>
+              <th>Tanggal Acara</th>
+              <th>Tanggal Booking</th>
+              <th>Harga</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredBookings.map((booking, index) => `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${booking.package_name}</td>
+                <td>${booking.customer_name}</td>
+                <td>${new Date(booking.wedding_date).toLocaleDateString('id-ID')}</td>
+                <td>${new Date(booking.created_at).toLocaleDateString('id-ID')}</td>
+                <td class="price">Rp ${booking.total_price.toLocaleString('id-ID')}</td>
+              </tr>
+            `).join('')}
+            <tr style="font-weight: bold; background: #f5f3ff;">
+              <td colspan="5" style="text-align: right;">TOTAL</td>
+              <td class="price">Rp ${stats.totalRevenue.toLocaleString('id-ID')}</td>
+            </tr>
+          </tbody>
+        </table>
+      `}
+      
+      <div class="print-footer">
+        <p>Majenang Wedding Planner - Laporan Keuangan MUA</p>
+        <p>Dokumen ini digenerate secara otomatis</p>
+      </div>
+    `;
+    
+    document.body.innerHTML = printHTML;
+    window.print();
+    document.body.innerHTML = originalContents;
+    window.location.reload();
+  };
+
   if (loading) {
     return (
       <div className="flex">
@@ -104,7 +206,7 @@ export const MUAReports = () => {
   return (
     <div className="flex min-h-screen bg-stone-50">
       <MUASidebar />
-      <div className="flex-1 p-8">
+      <div className="flex-1 p-8" ref={printRef}>
         <h1 className="font-serif text-4xl font-medium text-violet-900 mb-8">Laporan Keuangan</h1>
 
         {/* Summary Stats */}
@@ -153,7 +255,7 @@ export const MUAReports = () => {
         {/* Filters & Download */}
         <Card className="rounded-3xl border border-stone-100 shadow-md mb-8">
           <CardHeader className="border-b border-stone-100">
-            <CardTitle className="font-serif text-2xl text-violet-900">Filter & Download Laporan</CardTitle>
+            <CardTitle className="font-serif text-2xl text-violet-900">Filter & Cetak Laporan</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
             <div className="grid md:grid-cols-2 gap-6 mb-6">
@@ -177,7 +279,7 @@ export const MUAReports = () => {
               </div>
             </div>
 
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-4">
               <Button
                 onClick={() => handleDownloadReport('pdf')}
                 className="rounded-full bg-red-500 hover:bg-red-600"
@@ -191,6 +293,13 @@ export const MUAReports = () => {
               >
                 <Download className="w-4 h-4 mr-2" />
                 Download Excel
+              </Button>
+              <Button
+                onClick={handlePrint}
+                className="rounded-full bg-violet-500 hover:bg-violet-600"
+              >
+                <Printer className="w-4 h-4 mr-2" />
+                Cetak Laporan
               </Button>
             </div>
           </CardContent>
