@@ -18,7 +18,7 @@ export const Landing = () => {
               </h1>
               <p className="text-slate-600 text-lg md:text-xl leading-relaxed">
                 Temukan Make Up Artist dan vendor wedding terbaik untuk momen spesial Anda. 
-                Booking mudah, harga transparan, layanan terpercaya.
+                Booking mudah, harga transparan, layanan terpercaya di Majenang.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button
