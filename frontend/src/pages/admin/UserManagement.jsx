@@ -75,6 +75,80 @@ export const UserManagement = () => {
     setFilteredUsers(filtered);
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
+      
+      if (editingUser) {
+        // Update user - need to use axios directly since adminAPI doesn't have update user
+        const token = localStorage.getItem('token');
+        const updateData = {
+          full_name: formData.full_name,
+          phone: formData.phone,
+        };
+        
+        await axios.put(
+          `${API_BASE}/admin/users/${editingUser.id}`,
+          updateData,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        toast.success('User berhasil diupdate');
+      } else {
+        // Create new user
+        await axios.post(
+          `${API_BASE}/auth/register`,
+          formData
+        );
+        toast.success('User berhasil dibuat');
+      }
+
+      setShowDialog(false);
+      setEditingUser(null);
+      setFormData({ email: '', full_name: '', phone: '', password: '', role: 'customer' });
+      fetchUsers();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Gagal menyimpan user');
+    }
+  };
+
+  const handleEdit = (user) => {
+    setEditingUser(user);
+    setFormData({
+      email: user.email,
+      full_name: user.full_name,
+      phone: user.phone,
+      password: '',
+      role: user.role,
+    });
+    setShowDialog(true);
+  };
+
+  const handleDelete = async (userId) => {
+    if (!window.confirm('Yakin ingin menghapus user ini?')) return;
+    
+    try {
+      const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
+      const token = localStorage.getItem('token');
+      
+      await axios.delete(
+        `${API_BASE}/admin/users/${userId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      toast.success('User berhasil dihapus');
+      fetchUsers();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Gagal menghapus user');
+    }
+  };
+
+  const handleCloseDialog = () => {
+    setShowDialog(false);
+    setEditingUser(null);
+    setFormData({ email: '', full_name: '', phone: '', password: '', role: 'customer' });
+  };
+
   const getRoleBadge = (role) => {
     const variants = {
       admin: 'bg-purple-100 text-purple-800',
