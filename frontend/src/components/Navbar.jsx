@@ -24,9 +24,13 @@ export const Navbar = () => {
     <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-pink-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="flex items-center justify-between h-20">
-          <Link to="/" className="flex items-center space-x-2">
-            <Heart className="w-8 h-8 text-violet-400 fill-violet-400" />
-            <span className="font-serif text-2xl font-semibold text-violet-900">WedVendo</span>
+          <Link to="/" className="flex items-center space-x-3">
+            <img 
+              src="https://customer-assets.emergentagent.com/job_wedvendo/artifacts/frktgf8i_WPMSlogo.png" 
+              alt="Majenang Wedding Planner" 
+              className="h-12 w-auto object-contain"
+            />
+            <span className="font-serif text-xl font-semibold text-violet-900">Majenang Wedding Planner</span>
           </Link>
 
           <div className="hidden md:flex items-center space-x-8">
