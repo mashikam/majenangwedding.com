@@ -19,12 +19,14 @@ import {
 export const AdminReports = () => {
   const [stats, setStats] = useState(null);
   const [bookings, setBookings] = useState([]);
+  const [muas, setMuas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState({
     start: '',
     end: '',
   });
   const [reportType, setReportType] = useState('all');
+  const [selectedMUA, setSelectedMUA] = useState('all');
   const navigate = useNavigate();
 
   useEffect(() => {
