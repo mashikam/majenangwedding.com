@@ -720,6 +720,25 @@ async def create_booking(
     }
     await db.payments.insert_one(payment_doc)
     
+    # Create notifications
+    # Notify MUA about new booking
+    await create_notification(
+        user_id=package['mua_id'],
+        title="Pesanan Baru",
+        message=f"Anda mendapat pesanan baru dari {current_user.full_name} untuk tanggal {wedding_date.strftime('%d %B %Y')}.",
+        notif_type="booking",
+        reference_id=booking_id
+    )
+    
+    # Notify Customer about booking confirmation
+    await create_notification(
+        user_id=current_user.id,
+        title="Pesanan Berhasil Dibuat",
+        message=f"Pesanan Anda untuk {package['name']} pada tanggal {wedding_date.strftime('%d %B %Y')} telah berhasil dibuat. Silakan lakukan pembayaran.",
+        notif_type="booking",
+        reference_id=booking_id
+    )
+    
     booking_doc['created_at'] = datetime.fromisoformat(booking_doc['created_at'])
     booking_doc['updated_at'] = datetime.fromisoformat(booking_doc['updated_at'])
     booking_doc['wedding_date'] = wedding_date
