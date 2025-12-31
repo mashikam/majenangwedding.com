@@ -18,6 +18,16 @@ export const AdminPackages = () => {
   const [filteredPackages, setFilteredPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [showDialog, setShowDialog] = useState(false);
+  const [editingPackage, setEditingPackage] = useState(null);
+  const [packageForm, setPackageForm] = useState({
+    name: '',
+    description: '',
+    price: '',
+    duration_hours: '',
+    includes: '',
+    is_active: true,
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
