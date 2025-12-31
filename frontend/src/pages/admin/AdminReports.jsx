@@ -92,24 +92,23 @@ export const AdminReports = () => {
     toast.success(`Report generation feature coming soon!`);
   };
 
-  if (loading) return <div className="p-8">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="flex">
+        <AdminSidebar />
+        <div className="flex-1 p-8">Loading...</div>
+      </div>
+    );
+  }
 
   const reportStats = calculateStats();
 
   return (
-    <div className="min-h-screen bg-stone-50 py-12">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="mb-8 flex items-center gap-4">
-          <Button
-            data-testid="back-to-dashboard-button"
-            onClick={() => navigate('/admin')}
-            variant="ghost"
-            className="rounded-full"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Kembali
-          </Button>
-          <h1 data-testid="admin-reports-title" className="font-serif text-5xl font-medium text-violet-900">
+    <div className="flex min-h-screen bg-stone-50">
+      <AdminSidebar />
+      <div className="flex-1 p-8">
+        <div className="mb-8">
+          <h1 data-testid="admin-reports-title" className="font-serif text-4xl font-medium text-violet-900">
             Laporan Keuangan
           </h1>
         </div>
