@@ -377,6 +377,363 @@ class WeddingPlannerAPITester:
         # In this case, success means it correctly rejected the double booking
         return success
 
+    def test_admin_package_management(self):
+        """Test admin package creation APIs"""
+        print("\n📦 Testing Admin Package Management...")
+        
+        if not self.admin_token:
+            self.log_test("Admin Package Management", False, "No admin token available")
+            return False
+
+        headers = {'Authorization': f'Bearer {self.admin_token}'}
+        
+        # Test GET /api/admin/muas
+        success, muas_response = self.run_test(
+            "Get All MUAs for Admin",
+            "GET",
+            "admin/muas",
+            200,
+            headers=headers
+        )
+        
+        if not success:
+            return False
+            
+        if not isinstance(muas_response, list):
+            self.log_test("MUAs List Format", False, "Response is not a list")
+            return False
+            
+        if len(muas_response) == 0:
+            self.log_test("MUAs Available", False, "No MUAs found for admin to create packages")
+            return False
+            
+        mua_id = muas_response[0]['id']
+        self.log_test("MUAs Available", True, f"Found {len(muas_response)} MUAs")
+        
+        # Test POST /api/admin/packages
+        package_data = {
+            "mua_id": mua_id,
+            "name": "Admin Created Package",
+            "description": "Package created by admin for testing",
+            "price": 7500000,
+            "duration_hours": 10,
+            "includes": ["Full bridal makeup", "Hairdo", "Touch up", "3 costume changes", "Photography assistance"]
+        }
+        
+        success, package_response = self.run_test(
+            "Admin Create Package",
+            "POST",
+            "admin/packages",
+            200,
+            data=package_data,
+            headers=headers
+        )
+        
+        if success and 'id' in package_response:
+            self.log_test("Admin Package Creation", True, f"Package created with ID: {package_response['id']}")
+            return True
+        else:
+            self.log_test("Admin Package Creation", False, "Failed to create package or no ID returned")
+            return False
+
+    def test_notification_system(self):
+        """Test notification system APIs"""
+        print("\n🔔 Testing Notification System...")
+        
+        if not self.admin_token:
+            self.log_test("Notification System", False, "No admin token available")
+            return False
+
+        headers = {'Authorization': f'Bearer {self.admin_token}'}
+        
+        # Test GET /api/notifications
+        success, notifications_response = self.run_test(
+            "Get Notifications",
+            "GET",
+            "notifications",
+            200,
+            headers=headers
+        )
+        
+        if not success:
+            return False
+            
+        if not isinstance(notifications_response, list):
+            self.log_test("Notifications Format", False, "Response is not a list")
+            return False
+            
+        self.log_test("Get Notifications", True, f"Found {len(notifications_response)} notifications")
+        
+        # Test GET /api/notifications/unread-count
+        success, count_response = self.run_test(
+            "Get Unread Count",
+            "GET",
+            "notifications/unread-count",
+            200,
+            headers=headers
+        )
+        
+        if not success:
+            return False
+            
+        if not isinstance(count_response, dict) or 'count' not in count_response:
+            self.log_test("Unread Count Format", False, "Response missing count field")
+            return False
+            
+        self.log_test("Get Unread Count", True, f"Unread count: {count_response['count']}")
+        
+        # Test PUT /api/notifications/mark-all-read
+        success, mark_all_response = self.run_test(
+            "Mark All Notifications Read",
+            "PUT",
+            "notifications/mark-all-read",
+            200,
+            headers=headers
+        )
+        
+        if not success:
+            return False
+            
+        self.log_test("Mark All Read", True, "Successfully marked all notifications as read")
+        
+        # Test individual notification mark as read if notifications exist
+        if len(notifications_response) > 0:
+            notification_id = notifications_response[0]['id']
+            success, mark_read_response = self.run_test(
+                "Mark Single Notification Read",
+                "PUT",
+                f"notifications/{notification_id}/read",
+                200,
+                headers=headers
+            )
+            
+            if success:
+                self.log_test("Mark Single Read", True, f"Marked notification {notification_id} as read")
+            else:
+                self.log_test("Mark Single Read", False, "Failed to mark single notification as read")
+                return False
+        
+        return True
+
+    def test_review_with_photos(self):
+        """Test review system with photo upload"""
+        print("\n⭐ Testing Review System with Photos...")
+        
+        # First create a customer and booking to review
+        if not self.customer_token:
+            self.log_test("Review System", False, "No customer token available")
+            return False
+
+        customer_headers = {'Authorization': f'Bearer {self.customer_token}'}
+        
+        # Get customer's bookings
+        success, bookings_response = self.run_test(
+            "Get Customer Bookings for Review",
+            "GET",
+            "bookings",
+            200,
+            headers=customer_headers
+        )
+        
+        if not success or not isinstance(bookings_response, list) or len(bookings_response) == 0:
+            self.log_test("Review System", False, "No bookings available to review")
+            return False
+            
+        booking_id = bookings_response[0]['id']
+        
+        # Test POST /api/reviews
+        review_data = {
+            "booking_id": booking_id,
+            "rating": 5,
+            "comment": "Excellent service! Very professional and the makeup was perfect for my wedding day."
+        }
+        
+        success, review_response = self.run_test(
+            "Create Review",
+            "POST",
+            "reviews",
+            200,
+            data=review_data,
+            headers=customer_headers
+        )
+        
+        if not success:
+            return False
+            
+        if 'id' not in review_response:
+            self.log_test("Review Creation", False, "No review ID returned")
+            return False
+            
+        review_id = review_response['id']
+        self.log_test("Review Creation", True, f"Review created with ID: {review_id}")
+        
+        # Note: Testing actual file upload would require multipart/form-data
+        # For now, we'll test the endpoint exists and returns proper error for missing files
+        try:
+            import requests
+            url = f"{self.base_url}/api/reviews/{review_id}/upload-images"
+            response = requests.post(url, headers=customer_headers, timeout=30)
+            
+            # Should return 422 for missing files, not 404 for missing endpoint
+            if response.status_code in [422, 400]:
+                self.log_test("Review Photo Upload Endpoint", True, "Endpoint exists and validates input")
+            else:
+                self.log_test("Review Photo Upload Endpoint", False, f"Unexpected status: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("Review Photo Upload Endpoint", False, f"Exception: {str(e)}")
+            return False
+        
+        return True
+
+    def test_report_download_apis(self):
+        """Test report download APIs"""
+        print("\n📊 Testing Report Download APIs...")
+        
+        if not self.admin_token:
+            self.log_test("Report Download", False, "No admin token available")
+            return False
+
+        headers = {'Authorization': f'Bearer {self.admin_token}'}
+        
+        # Get MUAs to test report download
+        success, muas_response = self.run_test(
+            "Get MUAs for Report",
+            "GET",
+            "admin/muas",
+            200,
+            headers=headers
+        )
+        
+        if not success or not isinstance(muas_response, list) or len(muas_response) == 0:
+            self.log_test("Report Download", False, "No MUAs available for report testing")
+            return False
+            
+        mua_id = muas_response[0]['id']
+        
+        # Test PDF report download
+        try:
+            import requests
+            url = f"{self.base_url}/api/reports/mua/{mua_id}/pdf"
+            response = requests.get(url, headers=headers, timeout=30)
+            
+            if response.status_code == 200:
+                content_type = response.headers.get('content-type', '')
+                if 'pdf' in content_type.lower():
+                    self.log_test("PDF Report Download", True, "PDF report generated successfully")
+                else:
+                    self.log_test("PDF Report Download", False, f"Wrong content type: {content_type}")
+                    return False
+            else:
+                self.log_test("PDF Report Download", False, f"Status: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("PDF Report Download", False, f"Exception: {str(e)}")
+            return False
+        
+        # Test Excel report download
+        try:
+            url = f"{self.base_url}/api/reports/mua/{mua_id}/excel"
+            response = requests.get(url, headers=headers, timeout=30)
+            
+            if response.status_code == 200:
+                content_type = response.headers.get('content-type', '')
+                if 'excel' in content_type.lower() or 'spreadsheet' in content_type.lower():
+                    self.log_test("Excel Report Download", True, "Excel report generated successfully")
+                else:
+                    self.log_test("Excel Report Download", False, f"Wrong content type: {content_type}")
+                    return False
+            else:
+                self.log_test("Excel Report Download", False, f"Status: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("Excel Report Download", False, f"Exception: {str(e)}")
+            return False
+        
+        return True
+
+    def test_notification_creation_flow(self):
+        """Test that notifications are created when bookings are made"""
+        print("\n🔔 Testing Notification Creation Flow...")
+        
+        if not self.customer_token or not self.mua_token:
+            self.log_test("Notification Creation Flow", False, "Missing customer or MUA tokens")
+            return False
+
+        customer_headers = {'Authorization': f'Bearer {self.customer_token}'}
+        mua_headers = {'Authorization': f'Bearer {self.mua_token}'}
+        
+        # Get MUA's notification count before booking
+        success, before_count = self.run_test(
+            "MUA Notifications Before Booking",
+            "GET",
+            "notifications/unread-count",
+            200,
+            headers=mua_headers
+        )
+        
+        if not success:
+            return False
+            
+        before_unread = before_count.get('count', 0)
+        
+        # Create a booking (this should trigger notifications)
+        success, packages = self.run_test(
+            "Get Packages for Notification Test",
+            "GET",
+            "packages",
+            200
+        )
+        
+        if not success or not packages:
+            self.log_test("Notification Creation Flow", False, "No packages available")
+            return False
+            
+        package_id = packages[0]['id']
+        future_date = (date.today() + timedelta(days=5)).isoformat()
+        
+        booking_data = {
+            "package_id": package_id,
+            "wedding_date": future_date,
+            "notes": "Test booking for notification flow"
+        }
+        
+        success, booking_response = self.run_test(
+            "Create Booking for Notification",
+            "POST",
+            "bookings",
+            200,
+            data=booking_data,
+            headers=customer_headers
+        )
+        
+        if not success:
+            return False
+        
+        # Check if MUA received notification
+        success, after_count = self.run_test(
+            "MUA Notifications After Booking",
+            "GET",
+            "notifications/unread-count",
+            200,
+            headers=mua_headers
+        )
+        
+        if not success:
+            return False
+            
+        after_unread = after_count.get('count', 0)
+        
+        if after_unread > before_unread:
+            self.log_test("Notification Creation", True, f"Notification count increased from {before_unread} to {after_unread}")
+            return True
+        else:
+            self.log_test("Notification Creation", False, f"No new notifications (before: {before_unread}, after: {after_unread})")
+            return False
+
     def run_all_tests(self):
         """Run all tests"""
         print("🚀 Starting Wedding Planner API Tests...")
