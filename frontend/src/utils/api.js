@@ -49,6 +49,26 @@ export const packagesAPI = {
   create: (data) => api.post('/packages', data),
   update: (id, data) => api.put(`/packages/${id}`, data),
   delete: (id) => api.delete(`/packages/${id}`),
+  uploadImages: (id, formData) => {
+    return api.post(`/packages/${id}/upload-images`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+  deleteImage: (id, filename) => api.delete(`/packages/${id}/images/${filename}`),
+};
+
+// Admin Packages API
+export const adminPackagesAPI = {
+  getAll: () => api.get('/packages'),
+  getMUAs: () => api.get('/admin/muas'),
+  create: (data) => api.post('/admin/packages', data),
+  update: (id, data) => api.put(`/admin/packages/${id}`, data),
+  delete: (id) => api.delete(`/admin/packages/${id}`),
+  uploadImages: (id, formData) => {
+    return api.post(`/admin/packages/${id}/upload-images`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };
 
 // MUA Profile API
