@@ -497,6 +497,61 @@ async def delete_package(
     return {"message": "Package deleted"}
 
 # Admin package management endpoints
+
+class AdminPackageCreate(BaseModel):
+    mua_id: str
+    name: str
+    description: str
+    price: float
+    duration_hours: int
+    includes: List[str]
+
+@api_router.get("/admin/muas")
+async def get_all_muas(current_user: User = Depends(require_role([UserRole.ADMIN]))):
+    """Get all MUA users with their profiles for admin to select when creating packages"""
+    mua_users = await db.users.find({"role": UserRole.MUA}, {"_id": 0, "password": 0}).to_list(1000)
+    
+    result = []
+    for mua in mua_users:
+        profile = await db.mua_profiles.find_one({"user_id": mua['id']}, {"_id": 0})
+        mua['created_at'] = datetime.fromisoformat(mua['created_at'])
+        if profile:
+            profile['created_at'] = datetime.fromisoformat(profile['created_at'])
+            mua['profile'] = profile
+        result.append(mua)
+    
+    return result
+
+@api_router.post("/admin/packages", response_model=Package)
+async def admin_create_package(
+    package_data: AdminPackageCreate,
+    current_user: User = Depends(require_role([UserRole.ADMIN]))
+):
+    """Admin can create package for any MUA"""
+    # Verify MUA exists
+    mua = await db.users.find_one({"id": package_data.mua_id, "role": UserRole.MUA})
+    if not mua:
+        raise HTTPException(status_code=404, detail="MUA not found")
+    
+    package_id = str(uuid.uuid4())
+    
+    package_doc = {
+        "id": package_id,
+        "mua_id": package_data.mua_id,
+        "name": package_data.name,
+        "description": package_data.description,
+        "price": package_data.price,
+        "duration_hours": package_data.duration_hours,
+        "includes": package_data.includes,
+        "images": [],
+        "is_active": True,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.packages.insert_one(package_doc)
+    package_doc['created_at'] = datetime.fromisoformat(package_doc['created_at'])
+    return Package(**package_doc)
+
 @api_router.put("/admin/packages/{package_id}")
 async def admin_update_package(
     package_id: str,
