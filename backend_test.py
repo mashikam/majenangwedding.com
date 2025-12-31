@@ -252,7 +252,7 @@ class WeddingPlannerAPITester:
         package_id = packages[0]['id']
         
         # Create booking
-        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        tomorrow = (date.today() + timedelta(days=30)).isoformat()  # Use 30 days ahead to avoid conflicts
         booking_data = {
             "package_id": package_id,
             "wedding_date": tomorrow,
