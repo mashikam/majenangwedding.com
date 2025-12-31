@@ -1,0 +1,202 @@
+import React, { useState, useEffect } from 'react';
+import { adminAPI } from '../../utils/api';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Badge } from '../../components/ui/badge';
+import { Input } from '../../components/ui/input';
+import { toast } from 'sonner';
+import { Users, Search, Filter } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/ui/select';
+
+export const UserManagement = () => {
+  const [users, setUsers] = useState([]);
+  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  useEffect(() => {
+    filterUsers();
+  }, [users, search, roleFilter]);
+
+  const fetchUsers = async () => {
+    try {
+      const res = await adminAPI.getUsers();
+      setUsers(res.data);
+    } catch (error) {
+      toast.error('Gagal memuat data user');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filterUsers = () => {
+    let filtered = [...users];
+
+    // Filter by search
+    if (search) {
+      filtered = filtered.filter(
+        (user) =>
+          user.full_name.toLowerCase().includes(search.toLowerCase()) ||
+          user.email.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+
+    // Filter by role
+    if (roleFilter !== 'all') {
+      filtered = filtered.filter((user) => user.role === roleFilter);
+    }
+
+    setFilteredUsers(filtered);
+  };
+
+  const getRoleBadge = (role) => {
+    const variants = {
+      admin: 'bg-purple-100 text-purple-800',
+      mua: 'bg-blue-100 text-blue-800',
+      customer: 'bg-green-100 text-green-800',
+    };
+
+    const labels = {
+      admin: 'Admin',
+      mua: 'MUA/Vendor',
+      customer: 'Customer',
+    };
+
+    return (
+      <Badge className={`${variants[role]} rounded-full px-3 py-1`}>
+        {labels[role]}
+      </Badge>
+    );
+  };
+
+  if (loading) return <div className="p-8">Loading...</div>;
+
+  const stats = {
+    total: users.length,
+    admin: users.filter((u) => u.role === 'admin').length,
+    mua: users.filter((u) => u.role === 'mua').length,
+    customer: users.filter((u) => u.role === 'customer').length,
+  };
+
+  return (
+    <div className="min-h-screen bg-stone-50 py-12">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <h1 data-testid="user-management-title" className="font-serif text-5xl font-medium text-violet-900 mb-8">
+          Manajemen User
+        </h1>
+
+        {/* Stats Cards */}
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
+          <Card className="rounded-3xl border border-stone-100 bg-gradient-to-br from-violet-50 to-white">
+            <CardContent className="p-6">
+              <p className="text-sm text-violet-600 uppercase tracking-wide font-medium">Total User</p>
+              <p className="text-4xl font-bold text-violet-900 mt-2">{stats.total}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-3xl border border-stone-100 bg-gradient-to-br from-green-50 to-white">
+            <CardContent className="p-6">
+              <p className="text-sm text-green-600 uppercase tracking-wide font-medium">Customer</p>
+              <p className="text-4xl font-bold text-green-900 mt-2">{stats.customer}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-3xl border border-stone-100 bg-gradient-to-br from-blue-50 to-white">
+            <CardContent className="p-6">
+              <p className="text-sm text-blue-600 uppercase tracking-wide font-medium">MUA/Vendor</p>
+              <p className="text-4xl font-bold text-blue-900 mt-2">{stats.mua}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-3xl border border-stone-100 bg-gradient-to-br from-purple-50 to-white">
+            <CardContent className="p-6">
+              <p className="text-sm text-purple-600 uppercase tracking-wide font-medium">Admin</p>
+              <p className="text-4xl font-bold text-purple-900 mt-2">{stats.admin}</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Filters */}
+        <Card className="rounded-3xl border border-stone-100 shadow-md mb-8">
+          <CardContent className="p-6">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <Input
+                  data-testid="search-user-input"
+                  placeholder="Cari nama atau email..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-10 rounded-xl h-12"
+                />
+              </div>
+              <Select value={roleFilter} onValueChange={setRoleFilter}>
+                <SelectTrigger data-testid="role-filter-select" className="rounded-xl h-12">
+                  <Filter className="w-4 h-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-white">
+                  <SelectItem value="all">Semua Role</SelectItem>
+                  <SelectItem value="customer">Customer</SelectItem>
+                  <SelectItem value="mua">MUA/Vendor</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Users Table */}
+        <Card className="rounded-3xl border border-stone-100 shadow-md">
+          <CardHeader className="border-b border-stone-100">
+            <CardTitle className="font-serif text-3xl text-violet-900">
+              Daftar User ({filteredUsers.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            {filteredUsers.length === 0 ? (
+              <div className="text-center py-12">
+                <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                <p className="text-slate-600">Tidak ada user ditemukan</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredUsers.map((user) => (
+                  <div
+                    key={user.id}
+                    data-testid={`user-item-${user.id}`}
+                    className="flex items-center justify-between p-4 bg-stone-50 rounded-2xl hover:bg-stone-100 transition-colors"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-1">
+                        <h3 className="font-semibold text-violet-900">{user.full_name}</h3>
+                        {getRoleBadge(user.role)}
+                      </div>
+                      <p className="text-sm text-slate-600">{user.email}</p>
+                      <p className="text-sm text-slate-500">{user.phone}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-slate-500">
+                        Terdaftar: {new Date(user.created_at).toLocaleDateString('id-ID')}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
