@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { adminAPI, bookingsAPI, reportsAPI } from '../../utils/api';
 import { Button } from '../../components/ui/button';
@@ -7,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { toast } from 'sonner';
-import { FileText, Download, Calendar, DollarSign, TrendingUp, Package, ArrowLeft } from 'lucide-react';
+import { FileText, Download, DollarSign, TrendingUp, Package, Printer } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -27,7 +26,7 @@ export const AdminReports = () => {
   });
   const [reportType, setReportType] = useState('all');
   const [selectedMUA, setSelectedMUA] = useState('all');
-  const navigate = useNavigate();
+  const printRef = useRef(null);
 
   useEffect(() => {
     fetchData();
@@ -95,10 +94,147 @@ export const AdminReports = () => {
   };
 
   const handleDownloadReport = async (format) => {
-    toast.info(`Generating ${format.toUpperCase()} report...`);
-    // Since we need system-wide report, we'll use a simple approach
-    // In production, you'd have a dedicated endpoint for this
-    toast.success(`Report generation feature coming soon!`);
+    if (selectedMUA !== 'all') {
+      try {
+        const params = {};
+        if (dateRange.start) params.start_date = dateRange.start;
+        if (dateRange.end) params.end_date = dateRange.end;
+
+        const apiCall = format === 'pdf' ? reportsAPI.getMUAPDF : reportsAPI.getMUAExcel;
+        const res = await apiCall(selectedMUA, params);
+
+        const url = window.URL.createObjectURL(new Blob([res.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        const muaName = muas.find(m => m.id === selectedMUA)?.full_name || 'MUA';
+        link.setAttribute('download', `laporan_${muaName}_${new Date().toISOString().split('T')[0]}.${format === 'pdf' ? 'pdf' : 'xlsx'}`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+
+        toast.success(`Laporan ${format.toUpperCase()} berhasil diunduh`);
+      } catch (error) {
+        console.error('Download error:', error);
+        toast.error('Gagal mengunduh laporan');
+      }
+    } else {
+      // For all MUAs, use print functionality
+      toast.info('Untuk laporan semua MUA, gunakan fitur Cetak Laporan');
+    }
+  };
+
+  const handlePrint = () => {
+    const reportStats = calculateStats();
+    const filteredBookings = getFilteredBookings();
+    const dateRangeText = dateRange.start && dateRange.end 
+      ? `Periode: ${new Date(dateRange.start).toLocaleDateString('id-ID')} - ${new Date(dateRange.end).toLocaleDateString('id-ID')}`
+      : 'Semua Periode';
+    
+    const muaText = selectedMUA === 'all' 
+      ? 'Semua MUA' 
+      : muas.find(m => m.id === selectedMUA)?.full_name || 'MUA';
+    
+    const printStyles = `
+      <style>
+        @media print {
+          body { font-family: Arial, sans-serif; padding: 20px; }
+          .print-header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #5B21B6; padding-bottom: 20px; }
+          .print-header h1 { color: #5B21B6; margin: 0; font-size: 24px; }
+          .print-header p { color: #666; margin: 5px 0; }
+          .print-stats { display: flex; justify-content: space-between; margin-bottom: 30px; }
+          .print-stat { text-align: center; padding: 15px; background: #f5f3ff; border-radius: 8px; flex: 1; margin: 0 10px; }
+          .print-stat h3 { color: #5B21B6; font-size: 20px; margin: 0; }
+          .print-stat p { color: #666; font-size: 12px; margin: 5px 0 0 0; }
+          .print-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          .print-table th, .print-table td { border: 1px solid #ddd; padding: 10px 8px; text-align: left; font-size: 12px; }
+          .print-table th { background: #5B21B6; color: white; }
+          .print-table tr:nth-child(even) { background: #f9fafb; }
+          .print-table .price { text-align: right; font-weight: bold; }
+          .print-table .status-verified { color: #16a34a; }
+          .print-table .status-pending { color: #ca8a04; }
+          .print-footer { margin-top: 30px; text-align: center; color: #666; font-size: 12px; border-top: 1px solid #ddd; padding-top: 20px; }
+        }
+      </style>
+    `;
+    
+    const printHTML = `
+      ${printStyles}
+      <div class="print-header">
+        <h1>Laporan Keuangan Admin</h1>
+        <p><strong>Majenang Wedding Planner</strong></p>
+        <p>${dateRangeText}</p>
+        <p>Filter MUA: ${muaText}</p>
+        <p>Dicetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+      </div>
+      
+      <div class="print-stats">
+        <div class="print-stat">
+          <h3>${reportStats.totalBookings}</h3>
+          <p>Total Booking</p>
+        </div>
+        <div class="print-stat">
+          <h3>${reportStats.verifiedBookings}</h3>
+          <p>Terverifikasi</p>
+        </div>
+        <div class="print-stat">
+          <h3>Rp ${reportStats.totalRevenue.toLocaleString('id-ID')}</h3>
+          <p>Total Revenue</p>
+        </div>
+        <div class="print-stat">
+          <h3>Rp ${reportStats.avgTransaction.toLocaleString('id-ID', { maximumFractionDigits: 0 })}</h3>
+          <p>Rata-rata</p>
+        </div>
+      </div>
+      
+      <h2 style="color: #5B21B6; margin-bottom: 10px;">Detail Transaksi</h2>
+      
+      ${filteredBookings.length === 0 ? '<p style="color: #666; text-align: center; padding: 40px;">Tidak ada transaksi dalam periode ini</p>' : `
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Paket</th>
+              <th>Customer</th>
+              <th>Vendor</th>
+              <th>Tanggal Acara</th>
+              <th>Status</th>
+              <th>Harga</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredBookings.map((booking, index) => `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${booking.package_name}</td>
+                <td>${booking.customer_name}</td>
+                <td>${booking.mua_name}</td>
+                <td>${new Date(booking.wedding_date).toLocaleDateString('id-ID')}</td>
+                <td class="${booking.status === 'verified' ? 'status-verified' : 'status-pending'}">
+                  ${booking.status === 'verified' ? 'Terverifikasi' : 'Pending'}
+                </td>
+                <td class="price">Rp ${booking.total_price.toLocaleString('id-ID')}</td>
+              </tr>
+            `).join('')}
+            <tr style="font-weight: bold; background: #f5f3ff;">
+              <td colspan="6" style="text-align: right;">TOTAL (Terverifikasi)</td>
+              <td class="price">Rp ${reportStats.totalRevenue.toLocaleString('id-ID')}</td>
+            </tr>
+          </tbody>
+        </table>
+      `}
+      
+      <div class="print-footer">
+        <p>Majenang Wedding Planner - Laporan Keuangan Admin</p>
+        <p>Dokumen ini digenerate secara otomatis</p>
+      </div>
+    `;
+    
+    const originalContents = document.body.innerHTML;
+    document.body.innerHTML = printHTML;
+    window.print();
+    document.body.innerHTML = originalContents;
+    window.location.reload();
   };
 
   if (loading) {
@@ -115,7 +251,7 @@ export const AdminReports = () => {
   return (
     <div className="flex min-h-screen bg-stone-50">
       <AdminSidebar />
-      <div className="flex-1 p-8">
+      <div className="flex-1 p-8" ref={printRef}>
         <div className="mb-8">
           <h1 data-testid="admin-reports-title" className="font-serif text-4xl font-medium text-violet-900">
             Laporan Keuangan
@@ -182,7 +318,7 @@ export const AdminReports = () => {
         {/* Filters */}
         <Card className="rounded-3xl border border-stone-100 shadow-md mb-8">
           <CardHeader className="border-b border-stone-100">
-            <CardTitle className="font-serif text-2xl text-violet-900">Filter Laporan</CardTitle>
+            <CardTitle className="font-serif text-2xl text-violet-900">Filter & Cetak Laporan</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
             <div className="grid md:grid-cols-4 gap-6">
@@ -237,7 +373,7 @@ export const AdminReports = () => {
               </div>
             </div>
 
-            <div className="flex gap-4 mt-6">
+            <div className="flex flex-wrap gap-4 mt-6">
               <Button
                 data-testid="download-pdf-report"
                 onClick={() => handleDownloadReport('pdf')}
@@ -253,6 +389,13 @@ export const AdminReports = () => {
               >
                 <Download className="w-4 h-4 mr-2" />
                 Download Excel
+              </Button>
+              <Button
+                onClick={handlePrint}
+                className="rounded-full bg-violet-500 hover:bg-violet-600"
+              >
+                <Printer className="w-4 h-4 mr-2" />
+                Cetak Laporan
               </Button>
             </div>
           </CardContent>
@@ -291,7 +434,9 @@ export const AdminReports = () => {
                       <p className="text-2xl font-bold text-violet-900">
                         Rp {booking.total_price.toLocaleString('id-ID')}
                       </p>
-                      <p className="text-xs text-slate-500 mt-1">
+                      <p className={`text-xs mt-1 ${
+                        booking.status === 'verified' ? 'text-green-600' : 'text-yellow-600'
+                      }`}>
                         Status: {booking.status === 'verified' ? 'Terverifikasi' : 'Pending'}
                       </p>
                     </div>
