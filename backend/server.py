@@ -209,12 +209,32 @@ class Review(BaseModel):
     package_id: str
     rating: int
     comment: str
+    images: List[str] = []
     created_at: datetime
 
 class ReviewCreate(BaseModel):
     booking_id: str
     rating: int
     comment: str
+
+# Notification Models
+class Notification(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    user_id: str
+    title: str
+    message: str
+    type: str  # booking, payment, review, system
+    reference_id: Optional[str] = None
+    is_read: bool = False
+    created_at: datetime
+
+class NotificationCreate(BaseModel):
+    user_id: str
+    title: str
+    message: str
+    type: str
+    reference_id: Optional[str] = None
 
 class BankAccount(BaseModel):
     model_config = ConfigDict(extra="ignore")
