@@ -71,7 +71,29 @@ export const AdminDashboard = () => {
   return (
     <div className="min-h-screen bg-stone-50 py-12">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <h1 data-testid="admin-dashboard-title" className="font-serif text-5xl font-medium text-violet-900 mb-12">Admin Dashboard</h1>
+        <div className="mb-8 flex items-center justify-between">
+          <h1 data-testid="admin-dashboard-title" className="font-serif text-5xl font-medium text-violet-900">Admin Dashboard</h1>
+          <div className="flex gap-3">
+            <Button
+              data-testid="user-management-button"
+              onClick={() => navigate('/admin/users')}
+              variant="outline"
+              className="rounded-full border-violet-200 hover:bg-violet-50"
+            >
+              <Users className="w-4 h-4 mr-2" />
+              Kelola User
+            </Button>
+            <Button
+              data-testid="reports-button"
+              onClick={() => navigate('/admin/reports')}
+              variant="outline"
+              className="rounded-full border-violet-200 hover:bg-violet-50"
+            >
+              <FileText className="w-4 h-4 mr-2" />
+              Laporan Keuangan
+            </Button>
+          </div>
+        </div>
 
         {/* Stats Cards */}
         <div className="grid md:grid-cols-4 gap-6 mb-12">
