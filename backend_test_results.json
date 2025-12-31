@@ -1,232 +1,256 @@
 {
   "summary": {
-    "tests_run": 37,
-    "tests_passed": 34,
-    "success_rate": 91.8918918918919,
-    "timestamp": "2025-12-31T08:49:07.143680"
+    "tests_run": 41,
+    "tests_passed": 41,
+    "success_rate": 100.0,
+    "timestamp": "2025-12-31T08:49:43.092730"
   },
   "detailed_results": [
     {
       "test_name": "System Initialization",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:05.183927"
+      "timestamp": "2025-12-31T08:49:40.881629"
     },
     {
       "test_name": "Admin Login",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:05.447532"
+      "timestamp": "2025-12-31T08:49:41.144367"
     },
     {
       "test_name": "MUA Login",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:05.707432"
+      "timestamp": "2025-12-31T08:49:41.410281"
     },
     {
       "test_name": "Customer Registration",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:05.972745"
+      "timestamp": "2025-12-31T08:49:41.672928"
     },
     {
       "test_name": "MUA Registration",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.238158"
+      "timestamp": "2025-12-31T08:49:41.947738"
     },
     {
       "test_name": "Get Bank Accounts",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.274911"
+      "timestamp": "2025-12-31T08:49:41.991193"
     },
     {
       "test_name": "Bank Accounts Available",
       "success": true,
       "details": "Found 4 bank accounts",
-      "timestamp": "2025-12-31T08:49:06.275578"
+      "timestamp": "2025-12-31T08:49:41.991913"
     },
     {
       "test_name": "Create Package",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.317331"
+      "timestamp": "2025-12-31T08:49:42.034835"
     },
     {
       "test_name": "Get All Packages",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.364618"
+      "timestamp": "2025-12-31T08:49:42.078888"
     },
     {
       "test_name": "Packages List",
       "success": true,
-      "details": "Found 9 packages",
-      "timestamp": "2025-12-31T08:49:06.365308"
+      "details": "Found 12 packages",
+      "timestamp": "2025-12-31T08:49:42.079587"
     },
     {
       "test_name": "Get Package Detail",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.403691"
+      "timestamp": "2025-12-31T08:49:42.118981"
     },
     {
       "test_name": "Get All MUAs for Admin",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.441092"
+      "timestamp": "2025-12-31T08:49:42.157923"
     },
     {
       "test_name": "MUAs Available",
       "success": true,
-      "details": "Found 6 MUAs",
-      "timestamp": "2025-12-31T08:49:06.441738"
+      "details": "Found 7 MUAs",
+      "timestamp": "2025-12-31T08:49:42.158582"
     },
     {
       "test_name": "Admin Create Package",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.481198"
+      "timestamp": "2025-12-31T08:49:42.197559"
     },
     {
       "test_name": "Admin Package Creation",
       "success": true,
-      "details": "Package created with ID: 1334fd31-0cab-4a29-bcc6-4ebaa0ff9003",
-      "timestamp": "2025-12-31T08:49:06.481825"
+      "details": "Package created with ID: 3213bc17-edb8-41a4-8f9a-8e0aa1d2f10d",
+      "timestamp": "2025-12-31T08:49:42.198204"
     },
     {
       "test_name": "Get Notifications",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.517442"
+      "timestamp": "2025-12-31T08:49:42.240084"
     },
     {
       "test_name": "Get Notifications",
       "success": true,
       "details": "Found 0 notifications",
-      "timestamp": "2025-12-31T08:49:06.518049"
+      "timestamp": "2025-12-31T08:49:42.240711"
     },
     {
       "test_name": "Get Unread Count",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.555795"
+      "timestamp": "2025-12-31T08:49:42.278642"
     },
     {
       "test_name": "Get Unread Count",
       "success": true,
       "details": "Unread count: 0",
-      "timestamp": "2025-12-31T08:49:06.556462"
+      "timestamp": "2025-12-31T08:49:42.279289"
     },
     {
       "test_name": "Mark All Notifications Read",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.596045"
+      "timestamp": "2025-12-31T08:49:42.316461"
     },
     {
       "test_name": "Mark All Read",
       "success": true,
       "details": "Successfully marked all notifications as read",
-      "timestamp": "2025-12-31T08:49:06.596746"
+      "timestamp": "2025-12-31T08:49:42.317110"
     },
     {
       "test_name": "Get Packages for Booking",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.633274"
+      "timestamp": "2025-12-31T08:49:42.361340"
     },
     {
       "test_name": "Create Booking",
-      "success": false,
-      "details": "Expected 200, got 400",
-      "timestamp": "2025-12-31T08:49:06.673574"
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T08:49:42.442508"
+    },
+    {
+      "test_name": "Get Customer Bookings",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T08:49:42.482465"
     },
     {
       "test_name": "Get Customer Bookings for Review",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.709667"
+      "timestamp": "2025-12-31T08:49:42.523345"
     },
     {
-      "test_name": "Review System",
-      "success": false,
-      "details": "No bookings available to review",
-      "timestamp": "2025-12-31T08:49:06.710299"
+      "test_name": "Create Review",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T08:49:42.563623"
+    },
+    {
+      "test_name": "Review Creation",
+      "success": true,
+      "details": "Review created with ID: 5fa73362-830e-4e98-b0d2-7f1dc38f2435",
+      "timestamp": "2025-12-31T08:49:42.564280"
+    },
+    {
+      "test_name": "Review Photo Upload Endpoint",
+      "success": true,
+      "details": "Endpoint exists and validates input",
+      "timestamp": "2025-12-31T08:49:42.641661"
     },
     {
       "test_name": "Get MUAs for Report",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.749865"
+      "timestamp": "2025-12-31T08:49:42.684803"
     },
     {
       "test_name": "PDF Report Download",
       "success": true,
       "details": "PDF report generated successfully",
-      "timestamp": "2025-12-31T08:49:06.793540"
+      "timestamp": "2025-12-31T08:49:42.731617"
     },
     {
       "test_name": "Excel Report Download",
       "success": true,
       "details": "Excel report generated successfully",
-      "timestamp": "2025-12-31T08:49:06.836431"
+      "timestamp": "2025-12-31T08:49:42.775068"
     },
     {
       "test_name": "Create Package for Notification Test",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.874726"
+      "timestamp": "2025-12-31T08:49:42.812025"
     },
     {
       "test_name": "MUA Notifications Before Booking",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.910805"
+      "timestamp": "2025-12-31T08:49:42.849541"
     },
     {
       "test_name": "Create Booking for Notification",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.948348"
+      "timestamp": "2025-12-31T08:49:42.890218"
     },
     {
       "test_name": "MUA Notifications After Booking",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:06.983204"
+      "timestamp": "2025-12-31T08:49:42.930192"
     },
     {
       "test_name": "Notification Creation",
       "success": true,
       "details": "Notification count increased from 0 to 1",
-      "timestamp": "2025-12-31T08:49:06.984017"
+      "timestamp": "2025-12-31T08:49:42.930952"
     },
     {
       "test_name": "Get Admin Stats",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:07.068917"
+      "timestamp": "2025-12-31T08:49:42.969620"
     },
     {
       "test_name": "Admin Stats Fields",
       "success": true,
       "details": "All required fields present: ['total_customers', 'total_muas', 'total_bookings', 'total_revenue']",
-      "timestamp": "2025-12-31T08:49:07.069597"
+      "timestamp": "2025-12-31T08:49:42.970316"
     },
     {
       "test_name": "Get Packages for Double Booking Test",
       "success": true,
       "details": "",
-      "timestamp": "2025-12-31T08:49:07.108406"
+      "timestamp": "2025-12-31T08:49:43.012494"
     },
     {
       "test_name": "First Booking for Same Date",
-      "success": false,
-      "details": "Expected 200, got 400",
-      "timestamp": "2025-12-31T08:49:07.142625"
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T08:49:43.053757"
+    },
+    {
+      "test_name": "Second Booking Same Date (Should Fail)",
+      "success": true,
+      "details": "",
+      "timestamp": "2025-12-31T08:49:43.091744"
     }
   ]
 }
