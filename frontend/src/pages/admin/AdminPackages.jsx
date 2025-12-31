@@ -63,6 +63,81 @@ export const AdminPackages = () => {
     setFilteredPackages(filtered);
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const data = {
+        name: packageForm.name,
+        description: packageForm.description,
+        price: parseFloat(packageForm.price),
+        duration_hours: parseInt(packageForm.duration_hours),
+        includes: packageForm.includes.split('\n').filter((i) => i.trim()),
+        is_active: packageForm.is_active,
+      };
+
+      const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
+      const token = localStorage.getItem('token');
+
+      if (editingPackage) {
+        await axios.put(
+          `${API_BASE}/admin/packages/${editingPackage.id}`,
+          data,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        toast.success('Paket berhasil diupdate');
+      } else {
+        toast.error('Admin tidak bisa membuat paket. Paket dibuat oleh MUA.');
+        setShowDialog(false);
+        return;
+      }
+
+      setShowDialog(false);
+      setEditingPackage(null);
+      setPackageForm({ name: '', description: '', price: '', duration_hours: '', includes: '', is_active: true });
+      fetchPackages();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Gagal menyimpan paket');
+    }
+  };
+
+  const handleEdit = (pkg) => {
+    setEditingPackage(pkg);
+    setPackageForm({
+      name: pkg.name,
+      description: pkg.description,
+      price: pkg.price.toString(),
+      duration_hours: pkg.duration_hours.toString(),
+      includes: pkg.includes.join('\n'),
+      is_active: pkg.is_active,
+    });
+    setShowDialog(true);
+  };
+
+  const handleDelete = async (packageId) => {
+    if (!window.confirm('Yakin ingin menghapus paket ini?')) return;
+
+    try {
+      const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
+      const token = localStorage.getItem('token');
+
+      await axios.delete(
+        `${API_BASE}/admin/packages/${packageId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      toast.success('Paket berhasil dihapus');
+      fetchPackages();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Gagal menghapus paket');
+    }
+  };
+
+  const handleCloseDialog = () => {
+    setShowDialog(false);
+    setEditingPackage(null);
+    setPackageForm({ name: '', description: '', price: '', duration_hours: '', includes: '', is_active: true });
+  };
+
   if (loading) {
     return (
       <div className="flex">
