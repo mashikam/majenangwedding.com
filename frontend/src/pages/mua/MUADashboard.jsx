@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { muaAPI, packagesAPI, bookingsAPI, reportsAPI } from '../../utils/api';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
@@ -8,7 +9,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Plus, Package, Calendar, FileText, Download, Edit, Trash2, DollarSign } from 'lucide-react';
+import { Plus, Package, Calendar, Download, Edit, Trash2, DollarSign, User } from 'lucide-react';
 
 export const MUADashboard = () => {
   const [profile, setProfile] = useState(null);
