@@ -171,7 +171,7 @@ export const AdminReports = () => {
             <CardTitle className="font-serif text-2xl text-violet-900">Filter Laporan</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-4 gap-6">
               <div>
                 <Label className="text-slate-700 font-medium">Tanggal Mulai</Label>
                 <Input
@@ -191,6 +191,22 @@ export const AdminReports = () => {
                   onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
                   className="rounded-xl h-12 mt-2"
                 />
+              </div>
+              <div>
+                <Label className="text-slate-700 font-medium">Filter MUA</Label>
+                <Select value={selectedMUA} onValueChange={setSelectedMUA}>
+                  <SelectTrigger className="rounded-xl h-12 mt-2">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    <SelectItem value="all">Semua MUA</SelectItem>
+                    {muas.map((mua) => (
+                      <SelectItem key={mua.id} value={mua.id}>
+                        {mua.full_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <Label className="text-slate-700 font-medium">Tipe Laporan</Label>
