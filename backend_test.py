@@ -666,6 +666,30 @@ class WeddingPlannerAPITester:
         customer_headers = {'Authorization': f'Bearer {self.customer_token}'}
         mua_headers = {'Authorization': f'Bearer {self.mua_token}'}
         
+        # First, create a package as the MUA so we have a package from the correct MUA
+        package_data = {
+            "name": "Notification Test Package",
+            "description": "Package for testing notification flow",
+            "price": 6000000,
+            "duration_hours": 8,
+            "includes": ["Makeup pengantin", "Hairdo", "Touch up", "Foto session"]
+        }
+        
+        success, package_response = self.run_test(
+            "Create Package for Notification Test",
+            "POST",
+            "packages",
+            200,
+            data=package_data,
+            headers=mua_headers
+        )
+        
+        if not success or 'id' not in package_response:
+            self.log_test("Notification Creation Flow", False, "Failed to create test package")
+            return False
+            
+        package_id = package_response['id']
+        
         # Get MUA's notification count before booking
         success, before_count = self.run_test(
             "MUA Notifications Before Booking",
@@ -680,20 +704,8 @@ class WeddingPlannerAPITester:
             
         before_unread = before_count.get('count', 0)
         
-        # Create a booking (this should trigger notifications)
-        success, packages = self.run_test(
-            "Get Packages for Notification Test",
-            "GET",
-            "packages",
-            200
-        )
-        
-        if not success or not packages:
-            self.log_test("Notification Creation Flow", False, "No packages available")
-            return False
-            
-        package_id = packages[0]['id']
-        future_date = (date.today() + timedelta(days=90)).isoformat()  # Use 90 days ahead to avoid conflicts
+        # Create a booking with the MUA's package (this should trigger notifications)
+        future_date = (date.today() + timedelta(days=150)).isoformat()  # Use 150 days ahead to avoid conflicts
         
         booking_data = {
             "package_id": package_id,
