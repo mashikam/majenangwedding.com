@@ -159,6 +159,92 @@ export const AdminPackages = () => {
       <div className="flex-1 p-8">
         <h1 className="font-serif text-4xl font-medium text-violet-900 mb-8">Kelola Paket</h1>
 
+        {/* Edit Dialog */}
+        <Dialog open={showDialog} onOpenChange={setShowDialog}>
+          <DialogContent className="bg-white rounded-3xl max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="font-serif text-2xl text-violet-900">
+                Edit Paket
+              </DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="name" className="text-slate-700 font-medium">Nama Paket</Label>
+                <Input
+                  id="name"
+                  value={packageForm.name}
+                  onChange={(e) => setPackageForm({ ...packageForm, name: e.target.value })}
+                  required
+                  className="rounded-xl h-12 mt-2"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="description" className="text-slate-700 font-medium">Deskripsi</Label>
+                <Textarea
+                  id="description"
+                  value={packageForm.description}
+                  onChange={(e) => setPackageForm({ ...packageForm, description: e.target.value })}
+                  required
+                  className="rounded-xl mt-2"
+                  rows={4}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="price" className="text-slate-700 font-medium">Harga (Rp)</Label>
+                  <Input
+                    id="price"
+                    type="number"
+                    value={packageForm.price}
+                    onChange={(e) => setPackageForm({ ...packageForm, price: e.target.value })}
+                    required
+                    className="rounded-xl h-12 mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="duration" className="text-slate-700 font-medium">Durasi (Jam)</Label>
+                  <Input
+                    id="duration"
+                    type="number"
+                    value={packageForm.duration_hours}
+                    onChange={(e) => setPackageForm({ ...packageForm, duration_hours: e.target.value })}
+                    required
+                    className="rounded-xl h-12 mt-2"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="includes" className="text-slate-700 font-medium">Yang Termasuk (satu per baris)</Label>
+                <Textarea
+                  id="includes"
+                  value={packageForm.includes}
+                  onChange={(e) => setPackageForm({ ...packageForm, includes: e.target.value })}
+                  required
+                  className="rounded-xl mt-2"
+                  rows={6}
+                />
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <Button type="submit" className="flex-1 rounded-full h-12 bg-violet-400 hover:bg-violet-500">
+                  Update Paket
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleCloseDialog}
+                  variant="outline"
+                  className="flex-1 rounded-full h-12 border-stone-200"
+                >
+                  Batal
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
         {/* Stats Cards */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <Card className="rounded-3xl border border-stone-100 bg-gradient-to-br from-violet-50 to-white">
