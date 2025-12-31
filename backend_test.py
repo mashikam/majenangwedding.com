@@ -346,7 +346,7 @@ class WeddingPlannerAPITester:
         # First booking
         booking_data = {
             "package_id": package_id,
-            "wedding_date": tomorrow,
+            "wedding_date": booking_date,
             "notes": "First booking for double booking test"
         }
         
