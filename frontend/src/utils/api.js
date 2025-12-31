@@ -81,6 +81,19 @@ export const paymentsAPI = {
 export const reviewsAPI = {
   create: (data) => api.post('/reviews', data),
   getByMUA: (muaId) => api.get(`/reviews/mua/${muaId}`),
+  uploadImages: (reviewId, formData) => {
+    return api.post(`/reviews/${reviewId}/upload-images`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+};
+
+// Notifications API
+export const notificationsAPI = {
+  getAll: () => api.get('/notifications'),
+  getUnreadCount: () => api.get('/notifications/unread-count'),
+  markAsRead: (id) => api.put(`/notifications/${id}/read`),
+  markAllAsRead: () => api.put('/notifications/mark-all-read'),
 };
 
 // Bank Accounts API
