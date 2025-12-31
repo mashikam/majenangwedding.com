@@ -25,6 +25,15 @@ export const UserManagement = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [showDialog, setShowDialog] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [formData, setFormData] = useState({
+    email: '',
+    full_name: '',
+    phone: '',
+    password: '',
+    role: 'customer',
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
