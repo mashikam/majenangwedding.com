@@ -26,6 +26,7 @@ export const MUADashboard = () => {
     duration_hours: '',
     includes: '',
   });
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchData();
