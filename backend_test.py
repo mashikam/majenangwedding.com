@@ -743,11 +743,17 @@ class WeddingPlannerAPITester:
         tests = [
             self.test_system_initialization,
             self.test_admin_login,
+            self.test_mua_login,
             self.test_customer_registration,
             self.test_mua_registration,
             self.test_bank_accounts,
             self.test_packages_crud,
+            self.test_admin_package_management,
+            self.test_notification_system,
             self.test_booking_flow,
+            self.test_review_with_photos,
+            self.test_report_download_apis,
+            self.test_notification_creation_flow,
             self.test_admin_stats,
             self.test_anti_double_booking,
         ]
