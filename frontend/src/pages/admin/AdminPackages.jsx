@@ -5,9 +5,10 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Badge } from '../../components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import { Label } from '../../components/ui/label';
 import { Textarea } from '../../components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { toast } from 'sonner';
 import { Package, Search, MapPin, Eye, Edit, Trash2, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -16,11 +17,14 @@ import axios from 'axios';
 export const AdminPackages = () => {
   const [packages, setPackages] = useState([]);
   const [filteredPackages, setFilteredPackages] = useState([]);
+  const [muas, setMuas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [showDialog, setShowDialog] = useState(false);
   const [editingPackage, setEditingPackage] = useState(null);
+  const [isAddMode, setIsAddMode] = useState(false);
   const [packageForm, setPackageForm] = useState({
+    mua_id: '',
     name: '',
     description: '',
     price: '',
@@ -32,6 +36,7 @@ export const AdminPackages = () => {
 
   useEffect(() => {
     fetchPackages();
+    fetchMuas();
   }, []);
 
   useEffect(() => {
@@ -46,6 +51,19 @@ export const AdminPackages = () => {
       toast.error('Gagal memuat data paket');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchMuas = async () => {
+    try {
+      const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
+      const token = localStorage.getItem('token');
+      const res = await axios.get(`${API_BASE}/admin/muas`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setMuas(res.data);
+    } catch (error) {
+      console.error('Failed to fetch MUAs:', error);
     }
   };
 
@@ -66,43 +84,70 @@ export const AdminPackages = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const data = {
-        name: packageForm.name,
-        description: packageForm.description,
-        price: parseFloat(packageForm.price),
-        duration_hours: parseInt(packageForm.duration_hours),
-        includes: packageForm.includes.split('\n').filter((i) => i.trim()),
-        is_active: packageForm.is_active,
-      };
-
       const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
       const token = localStorage.getItem('token');
 
-      if (editingPackage) {
+      if (isAddMode) {
+        // Create new package
+        const data = {
+          mua_id: packageForm.mua_id,
+          name: packageForm.name,
+          description: packageForm.description,
+          price: parseFloat(packageForm.price),
+          duration_hours: parseInt(packageForm.duration_hours),
+          includes: packageForm.includes.split('\n').filter((i) => i.trim()),
+        };
+
+        await axios.post(`${API_BASE}/admin/packages`, data, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        toast.success('Paket berhasil dibuat');
+      } else if (editingPackage) {
+        // Update existing package
+        const data = {
+          name: packageForm.name,
+          description: packageForm.description,
+          price: parseFloat(packageForm.price),
+          duration_hours: parseInt(packageForm.duration_hours),
+          includes: packageForm.includes.split('\n').filter((i) => i.trim()),
+          is_active: packageForm.is_active,
+        };
+
         await axios.put(
           `${API_BASE}/admin/packages/${editingPackage.id}`,
           data,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         toast.success('Paket berhasil diupdate');
-      } else {
-        toast.error('Admin tidak bisa membuat paket. Paket dibuat oleh MUA.');
-        setShowDialog(false);
-        return;
       }
 
-      setShowDialog(false);
-      setEditingPackage(null);
-      setPackageForm({ name: '', description: '', price: '', duration_hours: '', includes: '', is_active: true });
+      handleCloseDialog();
       fetchPackages();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Gagal menyimpan paket');
     }
   };
 
+  const handleAdd = () => {
+    setIsAddMode(true);
+    setEditingPackage(null);
+    setPackageForm({
+      mua_id: '',
+      name: '',
+      description: '',
+      price: '',
+      duration_hours: '',
+      includes: '',
+      is_active: true,
+    });
+    setShowDialog(true);
+  };
+
   const handleEdit = (pkg) => {
+    setIsAddMode(false);
     setEditingPackage(pkg);
     setPackageForm({
+      mua_id: pkg.mua_id,
       name: pkg.name,
       description: pkg.description,
       price: pkg.price.toString(),
@@ -135,7 +180,8 @@ export const AdminPackages = () => {
   const handleCloseDialog = () => {
     setShowDialog(false);
     setEditingPackage(null);
-    setPackageForm({ name: '', description: '', price: '', duration_hours: '', includes: '', is_active: true });
+    setIsAddMode(false);
+    setPackageForm({ mua_id: '', name: '', description: '', price: '', duration_hours: '', includes: '', is_active: true });
   };
 
   if (loading) {
@@ -157,17 +203,44 @@ export const AdminPackages = () => {
     <div className="flex min-h-screen bg-stone-50">
       <AdminSidebar />
       <div className="flex-1 p-8">
-        <h1 className="font-serif text-4xl font-medium text-violet-900 mb-8">Kelola Paket</h1>
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="font-serif text-4xl font-medium text-violet-900">Kelola Paket</h1>
+          <Button onClick={handleAdd} className="rounded-full bg-violet-400 hover:bg-violet-500">
+            <Plus className="w-4 h-4 mr-2" />
+            Tambah Paket
+          </Button>
+        </div>
 
-        {/* Edit Dialog */}
+        {/* Add/Edit Dialog */}
         <Dialog open={showDialog} onOpenChange={setShowDialog}>
           <DialogContent className="bg-white rounded-3xl max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="font-serif text-2xl text-violet-900">
-                Edit Paket
+                {isAddMode ? 'Tambah Paket Baru' : 'Edit Paket'}
               </DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {isAddMode && (
+                <div>
+                  <Label htmlFor="mua" className="text-slate-700 font-medium">Pilih MUA/Vendor</Label>
+                  <Select
+                    value={packageForm.mua_id}
+                    onValueChange={(value) => setPackageForm({ ...packageForm, mua_id: value })}
+                  >
+                    <SelectTrigger className="rounded-xl h-12 mt-2">
+                      <SelectValue placeholder="Pilih MUA..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {muas.map((mua) => (
+                        <SelectItem key={mua.id} value={mua.id}>
+                          {mua.profile?.business_name || mua.full_name} - {mua.profile?.location || 'Lokasi belum diset'}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               <div>
                 <Label htmlFor="name" className="text-slate-700 font-medium">Nama Paket</Label>
                 <Input
@@ -176,6 +249,7 @@ export const AdminPackages = () => {
                   onChange={(e) => setPackageForm({ ...packageForm, name: e.target.value })}
                   required
                   className="rounded-xl h-12 mt-2"
+                  placeholder="Contoh: Paket Lengkap Wedding"
                 />
               </div>
 
@@ -188,6 +262,7 @@ export const AdminPackages = () => {
                   required
                   className="rounded-xl mt-2"
                   rows={4}
+                  placeholder="Deskripsikan paket secara detail..."
                 />
               </div>
 
@@ -201,6 +276,7 @@ export const AdminPackages = () => {
                     onChange={(e) => setPackageForm({ ...packageForm, price: e.target.value })}
                     required
                     className="rounded-xl h-12 mt-2"
+                    placeholder="5000000"
                   />
                 </div>
                 <div>
@@ -212,6 +288,7 @@ export const AdminPackages = () => {
                     onChange={(e) => setPackageForm({ ...packageForm, duration_hours: e.target.value })}
                     required
                     className="rounded-xl h-12 mt-2"
+                    placeholder="8"
                   />
                 </div>
               </div>
@@ -225,12 +302,13 @@ export const AdminPackages = () => {
                   required
                   className="rounded-xl mt-2"
                   rows={6}
+                  placeholder="Makeup pengantin&#10;Hairdo&#10;Kostum 3 pasang&#10;Foto pre-wedding"
                 />
               </div>
 
               <div className="flex gap-3 pt-4">
                 <Button type="submit" className="flex-1 rounded-full h-12 bg-violet-400 hover:bg-violet-500">
-                  Update Paket
+                  {isAddMode ? 'Tambah Paket' : 'Update Paket'}
                 </Button>
                 <Button
                   type="button"
@@ -295,7 +373,11 @@ export const AdminPackages = () => {
             {filteredPackages.length === 0 ? (
               <div className="text-center py-12">
                 <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-600">Tidak ada paket ditemukan</p>
+                <p className="text-slate-600 mb-4">Tidak ada paket ditemukan</p>
+                <Button onClick={handleAdd} className="rounded-full bg-violet-400 hover:bg-violet-500">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Tambah Paket Pertama
+                </Button>
               </div>
             ) : (
               <div className="space-y-3">
@@ -311,7 +393,7 @@ export const AdminPackages = () => {
                           {pkg.is_active ? 'Aktif' : 'Tidak Aktif'}
                         </Badge>
                       </div>
-                      <p className="text-sm text-slate-600 mb-2">{pkg.description}</p>
+                      <p className="text-sm text-slate-600 mb-2 line-clamp-1">{pkg.description}</p>
                       {pkg.mua_profile && (
                         <div className="flex items-center text-sm text-slate-500">
                           <MapPin className="w-4 h-4 mr-1" />
