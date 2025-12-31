@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+
+import requests
+import sys
+import json
+from datetime import datetime, date, timedelta
+
+class WeddingPlannerAPITester:
+    def __init__(self, base_url="https://wedvendo.preview.emergentagent.com"):
+        self.base_url = base_url
+        self.token = None
+        self.admin_token = None
+        self.mua_token = None
+        self.customer_token = None
+        self.tests_run = 0
+        self.tests_passed = 0
+        self.test_results = []
+
+    def log_test(self, name, success, details=""):
+        """Log test result"""
+        self.tests_run += 1
+        if success:
+            self.tests_passed += 1
+            print(f"✅ {name} - PASSED")
+        else:
+            print(f"❌ {name} - FAILED: {details}")
+        
+        self.test_results.append({
+            "test_name": name,
+            "success": success,
+            "details": details,
+            "timestamp": datetime.now().isoformat()
+        })
+
+    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
+        """Run a single API test"""
+        url = f"{self.base_url}/api/{endpoint}"
+        test_headers = {'Content-Type': 'application/json'}
+        
+        if headers:
+            test_headers.update(headers)
+        
+        try:
+            if method == 'GET':
+                response = requests.get(url, headers=test_headers, timeout=30)
+            elif method == 'POST':
+                response = requests.post(url, json=data, headers=test_headers, timeout=30)
+            elif method == 'PUT':
+                response = requests.put(url, json=data, headers=test_headers, timeout=30)
+            elif method == 'DELETE':
+                response = requests.delete(url, headers=test_headers, timeout=30)
+
+            success = response.status_code == expected_status
+            
+            if success:
+                self.log_test(name, True)
+                try:
+                    return True, response.json()
+                except:
+                    return True, {}
+            else:
+                self.log_test(name, False, f"Expected {expected_status}, got {response.status_code}")
+                return False, {}
+
+        except Exception as e:
+            self.log_test(name, False, f"Exception: {str(e)}")
+            return False, {}
+
+    def test_system_initialization(self):
+        """Test system initialization"""
+        print("\n🔧 Testing System Initialization...")
+        success, response = self.run_test(
+            "System Initialization",
+            "POST",
+            "init",
+            200
+        )
+        return success
+
+    def test_admin_login(self):
+        """Test admin login"""
+        print("\n👤 Testing Admin Authentication...")
+        success, response = self.run_test(
+            "Admin Login",
+            "POST",
+            "auth/login",
+            200,
+            data={"email": "admin@wedvendo.com", "password": "admin123"}
+        )
+        if success and 'access_token' in response:
+            self.admin_token = response['access_token']
+            return True
+        return False
+
+    def test_customer_registration(self):
+        """Test customer registration"""
+        print("\n📝 Testing Customer Registration...")
+        timestamp = datetime.now().strftime('%H%M%S')
+        success, response = self.run_test(
+            "Customer Registration",
+            "POST",
+            "auth/register",
+            200,
+            data={
+                "email": f"customer_{timestamp}@test.com",
+                "password": "password123",
+                "full_name": f"Test Customer {timestamp}",
+                "phone": f"08123456{timestamp}",
+                "role": "customer"
+            }
+        )
+        if success and 'access_token' in response:
+            self.customer_token = response['access_token']
+            return True
+        return False
+
+    def test_mua_registration(self):
+        """Test MUA registration"""
+        print("\n💄 Testing MUA Registration...")
+        timestamp = datetime.now().strftime('%H%M%S')
+        success, response = self.run_test(
+            "MUA Registration",
+            "POST",
+            "auth/register",
+            200,
+            data={
+                "email": f"mua_{timestamp}@test.com",
+                "password": "password123",
+                "full_name": f"Test MUA {timestamp}",
+                "phone": f"08123456{timestamp}",
+                "role": "mua"
+            }
+        )
+        if success and 'access_token' in response:
+            self.mua_token = response['access_token']
+            return True
+        return False
+
+    def test_bank_accounts(self):
+        """Test bank accounts endpoint"""
+        print("\n🏦 Testing Bank Accounts...")
+        success, response = self.run_test(
+            "Get Bank Accounts",
+            "GET",
+            "bank-accounts",
+            200
+        )
+        if success and isinstance(response, list) and len(response) > 0:
+            self.log_test("Bank Accounts Available", True, f"Found {len(response)} bank accounts")
+            return True
+        else:
+            self.log_test("Bank Accounts Available", False, "No bank accounts found")
+            return False
+
+    def test_packages_crud(self):
+        """Test package CRUD operations"""
+        print("\n📦 Testing Package CRUD...")
+        
+        if not self.mua_token:
+            self.log_test("Package CRUD", False, "No MUA token available")
+            return False
+
+        headers = {'Authorization': f'Bearer {self.mua_token}'}
+        
+        # Create package
+        package_data = {
+            "name": "Test Wedding Package",
+            "description": "Complete wedding makeup package for testing",
+            "price": 5000000,
+            "duration_hours": 8,
+            "includes": ["Makeup pengantin", "Hairdo", "Touch up", "Kostum 2 pasang"]
+        }
+        
+        success, response = self.run_test(
+            "Create Package",
+            "POST",
+            "packages",
+            200,
+            data=package_data,
+            headers=headers
+        )
+        
+        if not success:
+            return False
+            
+        package_id = response.get('id')
+        if not package_id:
+            self.log_test("Package Creation", False, "No package ID returned")
+            return False
+
+        # Get packages
+        success, response = self.run_test(
+            "Get All Packages",
+            "GET",
+            "packages",
+            200
+        )
+        
+        if success and isinstance(response, list):
+            self.log_test("Packages List", True, f"Found {len(response)} packages")
+        else:
+            self.log_test("Packages List", False, "Failed to get packages list")
+            return False
+
+        # Get specific package
+        success, response = self.run_test(
+            "Get Package Detail",
+            "GET",
+            f"packages/{package_id}",
+            200
+        )
+        
+        return success
+
+    def test_booking_flow(self):
+        """Test complete booking flow"""
+        print("\n📅 Testing Booking Flow...")
+        
+        if not self.customer_token:
+            self.log_test("Booking Flow", False, "No customer token available")
+            return False
+
+        headers = {'Authorization': f'Bearer {self.customer_token}'}
+        
+        # First get available packages
+        success, packages = self.run_test(
+            "Get Packages for Booking",
+            "GET",
+            "packages",
+            200
+        )
+        
+        if not success or not packages or len(packages) == 0:
+            self.log_test("Booking Flow", False, "No packages available for booking")
+            return False
+
+        package_id = packages[0]['id']
+        
+        # Create booking
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        booking_data = {
+            "package_id": package_id,
+            "wedding_date": tomorrow,
+            "notes": "Test booking for automated testing"
+        }
+        
+        success, response = self.run_test(
+            "Create Booking",
+            "POST",
+            "bookings",
+            200,
+            data=booking_data,
+            headers=headers
+        )
+        
+        if not success:
+            return False
+            
+        booking_id = response.get('id')
+        if not booking_id:
+            self.log_test("Booking Creation", False, "No booking ID returned")
+            return False
+
+        # Get bookings
+        success, response = self.run_test(
+            "Get Customer Bookings",
+            "GET",
+            "bookings",
+            200,
+            headers=headers
+        )
+        
+        return success
+
+    def test_admin_stats(self):
+        """Test admin statistics"""
+        print("\n📊 Testing Admin Statistics...")
+        
+        if not self.admin_token:
+            self.log_test("Admin Stats", False, "No admin token available")
+            return False
+
+        headers = {'Authorization': f'Bearer {self.admin_token}'}
+        
+        success, response = self.run_test(
+            "Get Admin Stats",
+            "GET",
+            "admin/stats",
+            200,
+            headers=headers
+        )
+        
+        if success and isinstance(response, dict):
+            required_fields = ['total_customers', 'total_muas', 'total_bookings', 'total_revenue']
+            missing_fields = [field for field in required_fields if field not in response]
+            
+            if not missing_fields:
+                self.log_test("Admin Stats Fields", True, f"All required fields present: {required_fields}")
+                return True
+            else:
+                self.log_test("Admin Stats Fields", False, f"Missing fields: {missing_fields}")
+                return False
+        
+        return False
+
+    def test_anti_double_booking(self):
+        """Test anti-double booking logic"""
+        print("\n🚫 Testing Anti-Double Booking...")
+        
+        if not self.customer_token:
+            self.log_test("Anti-Double Booking", False, "No customer token available")
+            return False
+
+        headers = {'Authorization': f'Bearer {self.customer_token}'}
+        
+        # Get available packages
+        success, packages = self.run_test(
+            "Get Packages for Double Booking Test",
+            "GET",
+            "packages",
+            200
+        )
+        
+        if not success or not packages:
+            self.log_test("Anti-Double Booking", False, "No packages available")
+            return False
+
+        package_id = packages[0]['id']
+        tomorrow = (date.today() + timedelta(days=2)).isoformat()
+        
+        # First booking
+        booking_data = {
+            "package_id": package_id,
+            "wedding_date": tomorrow,
+            "notes": "First booking for double booking test"
+        }
+        
+        success, response = self.run_test(
+            "First Booking for Same Date",
+            "POST",
+            "bookings",
+            200,
+            data=booking_data,
+            headers=headers
+        )
+        
+        if not success:
+            return False
+
+        # Try second booking for same date (should fail)
+        booking_data["notes"] = "Second booking for same date (should fail)"
+        
+        success, response = self.run_test(
+            "Second Booking Same Date (Should Fail)",
+            "POST",
+            "bookings",
+            400,  # Should return 400 for conflict
+            data=booking_data,
+            headers=headers
+        )
+        
+        # In this case, success means it correctly rejected the double booking
+        return success
+
+    def run_all_tests(self):
+        """Run all tests"""
+        print("🚀 Starting Wedding Planner API Tests...")
+        print(f"🌐 Testing against: {self.base_url}")
+        
+        # Test sequence
+        tests = [
+            self.test_system_initialization,
+            self.test_admin_login,
+            self.test_customer_registration,
+            self.test_mua_registration,
+            self.test_bank_accounts,
+            self.test_packages_crud,
+            self.test_booking_flow,
+            self.test_admin_stats,
+            self.test_anti_double_booking,
+        ]
+        
+        for test in tests:
+            try:
+                test()
+            except Exception as e:
+                self.log_test(f"Exception in {test.__name__}", False, str(e))
+        
+        # Print summary
+        print(f"\n📊 Test Summary:")
+        print(f"Tests run: {self.tests_run}")
+        print(f"Tests passed: {self.tests_passed}")
+        print(f"Tests failed: {self.tests_run - self.tests_passed}")
+        print(f"Success rate: {(self.tests_passed/self.tests_run*100):.1f}%")
+        
+        return self.tests_passed == self.tests_run
+
+def main():
+    tester = WeddingPlannerAPITester()
+    success = tester.run_all_tests()
+    
+    # Save detailed results
+    with open('/app/backend_test_results.json', 'w') as f:
+        json.dump({
+            'summary': {
+                'tests_run': tester.tests_run,
+                'tests_passed': tester.tests_passed,
+                'success_rate': (tester.tests_passed/tester.tests_run*100) if tester.tests_run > 0 else 0,
+                'timestamp': datetime.now().isoformat()
+            },
+            'detailed_results': tester.test_results
+        }, f, indent=2)
+    
+    return 0 if success else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
