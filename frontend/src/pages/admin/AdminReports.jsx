@@ -34,19 +34,7 @@ export const AdminReports = () => {
   }, []);
 
   const fetchData = async () => {
-    try {
-      const [statsRes, bookingsRes] = await Promise.all([
-        adminAPI.getStats(),
-        bookingsAPI.getAll(),
-      ]);
-      setStats(statsRes.data);
-      setBookings(bookingsRes.data);
-    } catch (error) {
-      toast.error('Gagal memuat data laporan');
-    } finally {
-      setLoading(false);
-    }
-  };
+    try {\n      const [statsRes, bookingsRes, usersRes] = await Promise.all([\n        adminAPI.getStats(),\n        bookingsAPI.getAll(),\n        adminAPI.getUsers(),\n      ]);\n      setStats(statsRes.data);\n      setBookings(bookingsRes.data);\n      setMuas(usersRes.data.filter((u) => u.role === 'mua'));\n    } catch (error) {\n      toast.error('Gagal memuat data laporan');\n    } finally {\n      setLoading(false);\n    }\n  };
 
   const getFilteredBookings = () => {
     let filtered = [...bookings];
