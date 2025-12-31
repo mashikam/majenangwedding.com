@@ -531,6 +531,105 @@ async def delete_package(
         raise HTTPException(status_code=404, detail="Package not found")
     return {"message": "Package deleted"}
 
+# Package image upload endpoint
+@api_router.post("/packages/{package_id}/upload-images")
+async def upload_package_images(
+    package_id: str,
+    files: List[UploadFile] = File(...),
+    current_user: User = Depends(require_role([UserRole.MUA]))
+):
+    """MUA uploads images for their package"""
+    package = await db.packages.find_one({"id": package_id, "mua_id": current_user.id})
+    if not package:
+        raise HTTPException(status_code=404, detail="Package not found")
+    
+    uploaded_images = []
+    for file in files[:10]:  # Max 10 images
+        file_ext = file.filename.split('.')[-1].lower()
+        if file_ext not in ['jpg', 'jpeg', 'png', 'webp']:
+            continue
+        filename = f"package_{package_id}_{uuid.uuid4()}.{file_ext}"
+        filepath = UPLOADS_DIR / filename
+        
+        with open(filepath, "wb") as f:
+            content = await file.read()
+            f.write(content)
+        
+        uploaded_images.append(filename)
+    
+    # Add new images to existing ones
+    existing_images = package.get('images', [])
+    all_images = existing_images + uploaded_images
+    
+    await db.packages.update_one(
+        {"id": package_id},
+        {"$set": {"images": all_images}}
+    )
+    
+    return {"message": "Images uploaded", "images": uploaded_images, "total_images": len(all_images)}
+
+@api_router.delete("/packages/{package_id}/images/{filename}")
+async def delete_package_image(
+    package_id: str,
+    filename: str,
+    current_user: User = Depends(require_role([UserRole.MUA]))
+):
+    """MUA deletes an image from their package"""
+    package = await db.packages.find_one({"id": package_id, "mua_id": current_user.id})
+    if not package:
+        raise HTTPException(status_code=404, detail="Package not found")
+    
+    images = package.get('images', [])
+    if filename in images:
+        images.remove(filename)
+        await db.packages.update_one(
+            {"id": package_id},
+            {"$set": {"images": images}}
+        )
+        # Optionally delete the file
+        filepath = UPLOADS_DIR / filename
+        if filepath.exists():
+            filepath.unlink()
+    
+    return {"message": "Image deleted"}
+
+# Admin package image upload endpoint
+@api_router.post("/admin/packages/{package_id}/upload-images")
+async def admin_upload_package_images(
+    package_id: str,
+    files: List[UploadFile] = File(...),
+    current_user: User = Depends(require_role([UserRole.ADMIN]))
+):
+    """Admin uploads images for any package"""
+    package = await db.packages.find_one({"id": package_id})
+    if not package:
+        raise HTTPException(status_code=404, detail="Package not found")
+    
+    uploaded_images = []
+    for file in files[:10]:  # Max 10 images
+        file_ext = file.filename.split('.')[-1].lower()
+        if file_ext not in ['jpg', 'jpeg', 'png', 'webp']:
+            continue
+        filename = f"package_{package_id}_{uuid.uuid4()}.{file_ext}"
+        filepath = UPLOADS_DIR / filename
+        
+        with open(filepath, "wb") as f:
+            content = await file.read()
+            f.write(content)
+        
+        uploaded_images.append(filename)
+    
+    # Add new images to existing ones
+    existing_images = package.get('images', [])
+    all_images = existing_images + uploaded_images
+    
+    await db.packages.update_one(
+        {"id": package_id},
+        {"$set": {"images": all_images}}
+    )
+    
+    return {"message": "Images uploaded", "images": uploaded_images, "total_images": len(all_images)}
+
 # Admin package management endpoints
 
 class AdminPackageCreate(BaseModel):
