@@ -6,8 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Badge } from '../../components/ui/badge';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
+import { Label } from '../../components/ui/label';
 import { toast } from 'sonner';
-import { Users, Search, Filter, ArrowLeft } from 'lucide-react';
+import { Users, Search, Filter, Plus, Edit, Trash2 } from 'lucide-react';
+import axios from 'axios';
 import {
   Select,
   SelectContent,
