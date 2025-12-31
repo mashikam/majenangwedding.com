@@ -304,6 +304,21 @@ async def get_current_user(token: str = Depends(lambda: None)):
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 security = HTTPBearer()
 
+# Helper function to create notifications
+async def create_notification(user_id: str, title: str, message: str, notif_type: str, reference_id: str = None):
+    notif_doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "title": title,
+        "message": message,
+        "type": notif_type,
+        "reference_id": reference_id,
+        "is_read": False,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.notifications.insert_one(notif_doc)
+    return notif_doc
+
 async def get_current_user_from_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     token = credentials.credentials
     try:
