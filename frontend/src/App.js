@@ -15,9 +15,13 @@ import { BookingForm } from "./pages/customer/BookingForm";
 import { CustomerOrders } from "./pages/customer/CustomerOrders";
 import { MUADashboard } from "./pages/mua/MUADashboard";
 import { MUAProfile } from "./pages/mua/MUAProfile";
+import { MUAPackages } from "./pages/mua/MUAPackages";
+import { MUABookings } from "./pages/mua/MUABookings";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import { UserManagement } from "./pages/admin/UserManagement";
 import { AdminReports } from "./pages/admin/AdminReports";
+import { AdminPackages } from "./pages/admin/AdminPackages";
+import { AdminBookings } from "./pages/admin/AdminBookings";
 
 // Protected Route Component
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -38,87 +42,134 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   return children;
 };
 
+// Conditional Navbar wrapper
+const ConditionalNavbar = ({ children }) => {
+  const { user } = useAuth();
+  const isDashboard = window.location.pathname.startsWith('/admin') || 
+                     window.location.pathname.startsWith('/mua');
+  
+  return (
+    <>
+      {!isDashboard && <Navbar />}
+      {children}
+    </>
+  );
+};
+
 function AppRoutes() {
   return (
     <>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/packages" element={<Packages />} />
-        <Route path="/packages/:id" element={<PackageDetail />} />
-        
-        {/* Customer Routes */}
-        <Route
-          path="/customer"
-          element={
-            <ProtectedRoute allowedRoles={['customer']}>
-              <CustomerOrders />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/orders"
-          element={
-            <ProtectedRoute allowedRoles={['customer']}>
-              <CustomerOrders />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/customer/booking/:packageId"
-          element={
-            <ProtectedRoute allowedRoles={['customer']}>
-              <BookingForm />
-            </ProtectedRoute>
-          }
-        />
-        
-        {/* MUA Routes */}
-        <Route
-          path="/mua"
-          element={
-            <ProtectedRoute allowedRoles={['mua']}>
-              <MUADashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/mua/profile"
-          element={
-            <ProtectedRoute allowedRoles={['mua']}>
-              <MUAProfile />
-            </ProtectedRoute>
-          }
-        />
-        
-        {/* Admin Routes */}
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/users"
-          element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <UserManagement />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/reports"
-          element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminReports />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
+      <ConditionalNavbar>
+        <Routes>
+          <Route path="/" element={<><Navbar /><Landing /></>} />
+          <Route path="/login" element={<><Navbar /><Login /></>} />
+          <Route path="/register" element={<><Navbar /><Register /></>} />
+          <Route path="/packages" element={<><Navbar /><Packages /></>} />
+          <Route path="/packages/:id" element={<><Navbar /><PackageDetail /></>} />
+          
+          {/* Customer Routes */}
+          <Route
+            path="/customer"
+            element={
+              <ProtectedRoute allowedRoles={['customer']}>
+                <Navbar /><CustomerOrders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/orders"
+            element={
+              <ProtectedRoute allowedRoles={['customer']}>
+                <Navbar /><CustomerOrders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/customer/booking/:packageId"
+            element={
+              <ProtectedRoute allowedRoles={['customer']}>
+                <Navbar /><BookingForm />
+              </ProtectedRoute>
+            }
+          />
+          
+          {/* MUA Routes */}
+          <Route
+            path="/mua"
+            element={
+              <ProtectedRoute allowedRoles={['mua']}>
+                <MUADashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mua/profile"
+            element={
+              <ProtectedRoute allowedRoles={['mua']}>
+                <MUAProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mua/packages"
+            element={
+              <ProtectedRoute allowedRoles={['mua']}>
+                <MUAPackages />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mua/bookings"
+            element={
+              <ProtectedRoute allowedRoles={['mua']}>
+                <MUABookings />
+              </ProtectedRoute>
+            }
+          />
+          
+          {/* Admin Routes */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <UserManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/packages"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminPackages />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/bookings"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminBookings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminReports />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </ConditionalNavbar>
       <Toaster />
     </>
   );
