@@ -881,6 +881,18 @@ async def verify_payment(
         {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}}
     )
     
+    # Create notification for customer
+    booking = await db.bookings.find_one({"id": booking_id})
+    if booking:
+        status_text = "diverifikasi" if new_status == BookingStatus.VERIFIED else "ditolak"
+        await create_notification(
+            user_id=booking['customer_id'],
+            title="Status Pembayaran Update",
+            message=f"Pembayaran untuk booking {booking['package_name']} telah {status_text}.",
+            notif_type="payment",
+            reference_id=booking_id
+        )
+    
     return {"message": "Payment verified"}
 
 # ==================== REVIEW ENDPOINTS ====================
@@ -911,6 +923,7 @@ async def create_review(
         "package_id": booking['package_id'],
         "rating": review_data.rating,
         "comment": review_data.comment,
+        "images": [],
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
