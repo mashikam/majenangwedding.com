@@ -189,10 +189,108 @@ export const UserManagement = () => {
     <div className="flex min-h-screen bg-stone-50">
       <AdminSidebar />
       <div className="flex-1 p-8">
-        <div className="mb-8">
+        <div className="mb-8 flex items-center justify-between">
           <h1 data-testid="user-management-title" className="font-serif text-4xl font-medium text-violet-900">
             Manajemen User
           </h1>
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogTrigger asChild>
+              <Button className="rounded-full bg-violet-400 hover:bg-violet-500">
+                <Plus className="w-4 h-4 mr-2" />
+                Tambah User
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-white rounded-3xl max-w-lg">
+              <DialogHeader>
+                <DialogTitle className="font-serif text-2xl text-violet-900">
+                  {editingUser ? 'Edit User' : 'Tambah User Baru'}
+                </DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <Label htmlFor="full_name" className="text-slate-700 font-medium">Nama Lengkap</Label>
+                  <Input
+                    id="full_name"
+                    value={formData.full_name}
+                    onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                    required
+                    className="rounded-xl h-12 mt-2"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="email" className="text-slate-700 font-medium">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    required
+                    disabled={editingUser}
+                    className="rounded-xl h-12 mt-2"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="phone" className="text-slate-700 font-medium">No. Telepon</Label>
+                  <Input
+                    id="phone"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    required
+                    className="rounded-xl h-12 mt-2"
+                  />
+                </div>
+
+                {!editingUser && (
+                  <>
+                    <div>
+                      <Label htmlFor="password" className="text-slate-700 font-medium">Password</Label>
+                      <Input
+                        id="password"
+                        type="password"
+                        value={formData.password}
+                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                        required
+                        className="rounded-xl h-12 mt-2"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="role" className="text-slate-700 font-medium">Role</Label>
+                      <Select
+                        value={formData.role}
+                        onValueChange={(value) => setFormData({ ...formData, role: value })}
+                      >
+                        <SelectTrigger className="rounded-xl h-12 mt-2">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-white">
+                          <SelectItem value="customer">Customer</SelectItem>
+                          <SelectItem value="mua">MUA/Vendor</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </>
+                )}
+
+                <div className="flex gap-3 pt-4">
+                  <Button type="submit" className="flex-1 rounded-full h-12 bg-violet-400 hover:bg-violet-500">
+                    {editingUser ? 'Update User' : 'Tambah User'}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleCloseDialog}
+                    variant="outline"
+                    className="flex-1 rounded-full h-12 border-stone-200"
+                  >
+                    Batal
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Stats Cards */}
