@@ -61,39 +61,38 @@ const ConditionalNavbar = ({ children }) => {
 function AppRoutes() {
   return (
     <>
-      <ConditionalNavbar>
-        <Routes>
-          <Route path="/" element={<><Navbar /><Landing /></>} />
-          <Route path="/login" element={<><Navbar /><Login /></>} />
-          <Route path="/register" element={<><Navbar /><Register /></>} />
-          <Route path="/packages" element={<><Navbar /><Packages /></>} />
-          <Route path="/packages/:id" element={<><Navbar /><PackageDetail /></>} />
-          
-          {/* Customer Routes */}
-          <Route
-            path="/customer"
-            element={
-              <ProtectedRoute allowedRoles={['customer']}>
-                <Navbar /><CustomerOrders />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/customer/orders"
-            element={
-              <ProtectedRoute allowedRoles={['customer']}>
-                <Navbar /><CustomerOrders />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/customer/booking/:packageId"
-            element={
-              <ProtectedRoute allowedRoles={['customer']}>
-                <Navbar /><BookingForm />
-              </ProtectedRoute>
-            }
-          />
+      <Routes>
+        <Route path="/" element={<><Navbar /><Landing /></>} />
+        <Route path="/login" element={<><Navbar /><Login /></>} />
+        <Route path="/register" element={<><Navbar /><Register /></>} />
+        <Route path="/packages" element={<><Navbar /><Packages /></>} />
+        <Route path="/packages/:id" element={<><Navbar /><PackageDetail /></>} />
+        
+        {/* Customer Routes */}
+        <Route
+          path="/customer"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <Navbar /><CustomerOrders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/customer/orders"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <Navbar /><CustomerOrders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/customer/booking/:packageId"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <Navbar /><BookingForm />
+            </ProtectedRoute>
+          }
+        />
           
           {/* MUA Routes */}
           <Route
