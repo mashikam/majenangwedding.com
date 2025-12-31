@@ -383,10 +383,30 @@ export const UserManagement = () => {
                       <p className="text-sm text-slate-600">{user.email}</p>
                       <p className="text-sm text-slate-500">{user.phone}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-slate-500">
-                        Terdaftar: {new Date(user.created_at).toLocaleDateString('id-ID')}
-                      </p>
+                    <div className="flex items-center gap-4">
+                      <div className="text-right mr-4">
+                        <p className="text-xs text-slate-500">
+                          Terdaftar: {new Date(user.created_at).toLocaleDateString('id-ID')}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => handleEdit(user)}
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full h-9 w-9 p-0"
+                        >
+                          <Edit className="w-4 h-4 text-violet-600" />
+                        </Button>
+                        <Button
+                          onClick={() => handleDelete(user.id)}
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full h-9 w-9 p-0 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4 text-red-600" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
