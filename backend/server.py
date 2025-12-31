@@ -938,15 +938,98 @@ async def create_review(
         {"$set": {"rating": avg_rating, "total_reviews": len(reviews)}}
     )
     
+    # Create notification for MUA
+    await create_notification(
+        user_id=booking['mua_id'],
+        title="Review Baru",
+        message=f"Anda mendapat review baru dari {current_user.full_name} dengan rating {review_data.rating} bintang.",
+        notif_type="review",
+        reference_id=review_id
+    )
+    
     review_doc['created_at'] = datetime.fromisoformat(review_doc['created_at'])
     return Review(**review_doc)
+
+@api_router.post("/reviews/{review_id}/upload-images")
+async def upload_review_images(
+    review_id: str,
+    files: List[UploadFile] = File(...),
+    current_user: User = Depends(require_role([UserRole.CUSTOMER]))
+):
+    review = await db.reviews.find_one({"id": review_id, "customer_id": current_user.id})
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    
+    uploaded_images = []
+    for file in files[:5]:  # Max 5 images
+        file_ext = file.filename.split('.')[-1]
+        filename = f"review_{review_id}_{uuid.uuid4()}.{file_ext}"
+        filepath = UPLOADS_DIR / filename
+        
+        with open(filepath, "wb") as f:
+            content = await file.read()
+            f.write(content)
+        
+        uploaded_images.append(filename)
+    
+    await db.reviews.update_one(
+        {"id": review_id},
+        {"$push": {"images": {"$each": uploaded_images}}}
+    )
+    
+    return {"message": "Images uploaded", "images": uploaded_images}
 
 @api_router.get("/reviews/mua/{mua_id}", response_model=List[Review])
 async def get_mua_reviews(mua_id: str):
     reviews = await db.reviews.find({"mua_id": mua_id}, {"_id": 0}).to_list(1000)
     for review in reviews:
         review['created_at'] = datetime.fromisoformat(review['created_at'])
+        if 'images' not in review:
+            review['images'] = []
     return reviews
+
+# ==================== NOTIFICATION ENDPOINTS ====================
+
+@api_router.get("/notifications", response_model=List[Notification])
+async def get_notifications(current_user: User = Depends(get_current_user_from_token)):
+    notifications = await db.notifications.find(
+        {"user_id": current_user.id}, 
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(50)
+    
+    for notif in notifications:
+        notif['created_at'] = datetime.fromisoformat(notif['created_at'])
+    
+    return notifications
+
+@api_router.get("/notifications/unread-count")
+async def get_unread_count(current_user: User = Depends(get_current_user_from_token)):
+    count = await db.notifications.count_documents({
+        "user_id": current_user.id,
+        "is_read": False
+    })
+    return {"count": count}
+
+@api_router.put("/notifications/{notification_id}/read")
+async def mark_notification_read(
+    notification_id: str,
+    current_user: User = Depends(get_current_user_from_token)
+):
+    result = await db.notifications.update_one(
+        {"id": notification_id, "user_id": current_user.id},
+        {"$set": {"is_read": True}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    return {"message": "Notification marked as read"}
+
+@api_router.put("/notifications/mark-all-read")
+async def mark_all_notifications_read(current_user: User = Depends(get_current_user_from_token)):
+    await db.notifications.update_many(
+        {"user_id": current_user.id, "is_read": False},
+        {"$set": {"is_read": True}}
+    )
+    return {"message": "All notifications marked as read"}
 
 # ==================== BANK ACCOUNT ENDPOINTS ====================
 
