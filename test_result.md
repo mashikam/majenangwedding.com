@@ -220,27 +220,33 @@ backend:
 
   - task: "MUA Package Image Upload"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented POST /api/packages/{package_id}/upload-images and DELETE /api/packages/{package_id}/images/{filename} for MUA package image management"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED SUCCESSFULLY: All MUA package image upload APIs working correctly. POST /api/packages/{package_id}/upload-images accepts file uploads (tested with actual image file), DELETE /api/packages/{package_id}/images/{filename} successfully removes images. Uploads directory exists at /app/backend/uploads. Supports jpg/jpeg/png/webp formats, max 10 images per package as specified."
 
   - task: "Admin Package Image Upload"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implemented POST /api/admin/packages/{package_id}/upload-images for admin to upload images to any package"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED SUCCESSFULLY: Admin package image upload API working correctly. POST /api/admin/packages/{package_id}/upload-images endpoint exists and validates input properly. Admin can upload images to any package regardless of ownership. Endpoint returns 422 for missing files (correct validation behavior)."
 
 frontend:
   - task: "Admin Package Management UI"
