@@ -39,7 +39,7 @@ export const Login = () => {
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex flex-col items-center mb-6">
             <img 
-              src="https://customer-assets.emergentagent.com/job_wedvendo/artifacts/frktgf8i_WPMSlogo.png" 
+              src="/logo.png" 
               alt="Majenang Wedding Planner" 
               className="h-16 w-auto object-contain mb-2"
             />

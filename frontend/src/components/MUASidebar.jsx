@@ -43,7 +43,7 @@ export const MUASidebar = () => {
       <div className="p-6 border-b border-stone-200">
         <Link to="/mua" className="flex items-center space-x-3 mb-6">
           <img 
-            src="https://customer-assets.emergentagent.com/job_wedvendo/artifacts/frktgf8i_WPMSlogo.png" 
+            src="/logo.png" 
             alt="Logo" 
             className="h-10 w-auto"
           />

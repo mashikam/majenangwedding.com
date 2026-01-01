@@ -27,7 +27,7 @@ export const Navbar = () => {
         <div className="flex items-center justify-between h-20">
           <Link to="/" className="flex items-center space-x-3">
             <img 
-              src="https://customer-assets.emergentagent.com/job_wedvendo/artifacts/frktgf8i_WPMSlogo.png" 
+              src="/logo.png" 
               alt="Majenang Wedding Planner" 
               className="h-12 w-auto object-contain"
             />
