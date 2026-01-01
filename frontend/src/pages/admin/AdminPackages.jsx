@@ -471,7 +471,7 @@ export const AdminPackages = () => {
                       {/* Package Thumbnail */}
                       {pkg.images && pkg.images.length > 0 ? (
                         <img
-                          src={`${API_BASE}/api/uploads/${pkg.images[0]}`}
+                          src={getUploadUrl(pkg.images[0])}
                           alt={pkg.name}
                           className="w-16 h-16 object-cover rounded-xl"
                         />
