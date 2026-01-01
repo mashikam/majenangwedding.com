@@ -251,7 +251,7 @@ export const MUAPackages = () => {
                         {editingPackage.images.map((img, idx) => (
                           <div key={idx} className="relative group">
                             <img
-                              src={`${API_BASE}/api/uploads/${img}`}
+                              src={getUploadUrl(img)}
                               alt={`Package ${idx + 1}`}
                               className="w-20 h-20 object-cover rounded-lg border border-stone-200"
                             />
@@ -379,7 +379,7 @@ export const MUAPackages = () => {
                     {pkg.images && pkg.images.length > 0 && (
                       <div className="h-40 overflow-hidden">
                         <img
-                          src={`${API_BASE}/api/uploads/${pkg.images[0]}`}
+                          src={getUploadUrl(pkg.images[0])}
                           alt={pkg.name}
                           className="w-full h-full object-cover"
                         />
