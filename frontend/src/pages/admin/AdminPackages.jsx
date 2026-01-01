@@ -338,7 +338,7 @@ export const AdminPackages = () => {
                       {editingPackage.images.map((img, idx) => (
                         <div key={idx} className="relative">
                           <img
-                            src={`${API_BASE}/api/uploads/${img}`}
+                            src={getUploadUrl(img)}
                             alt={`Package ${idx + 1}`}
                             className="w-20 h-20 object-cover rounded-lg border border-stone-200"
                           />
