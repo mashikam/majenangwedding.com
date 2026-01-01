@@ -902,6 +902,7 @@ class WeddingPlannerAPITester:
             self.test_bank_accounts,
             self.test_packages_crud,
             self.test_admin_package_management,
+            self.test_package_image_upload,
             self.test_notification_system,
             self.test_booking_flow,
             self.test_review_with_photos,
