@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MUASidebar } from '../../components/MUASidebar';
-import { packagesAPI } from '../../utils/api';
+import { packagesAPI, getUploadUrl } from '../../utils/api';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
@@ -25,8 +25,6 @@ export const MUAPackages = () => {
     duration_hours: '',
     includes: '',
   });
-
-  const API_BASE = process.env.REACT_APP_BACKEND_URL;
 
   useEffect(() => {
     fetchPackages();
