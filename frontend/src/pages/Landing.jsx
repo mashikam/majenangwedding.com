@@ -119,7 +119,7 @@ export const Landing = () => {
         <div className="max-w-7xl mx-auto px-6 md:px-12 text-center">
           <div className="flex items-center justify-center space-x-3 mb-4">
             <img 
-              src="https://customer-assets.emergentagent.com/job_wedvendo/artifacts/frktgf8i_WPMSlogo.png" 
+              src="/logo.png" 
               alt="Majenang Wedding Planner" 
               className="h-10 w-auto object-contain brightness-0 invert"
             />
