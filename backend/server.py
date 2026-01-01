@@ -904,6 +904,72 @@ async def cancel_booking(
     
     return {"message": "Booking cancelled"}
 
+# Admin booking management endpoints
+class AdminBookingUpdate(BaseModel):
+    status: Optional[str] = None
+    wedding_date: Optional[str] = None
+    notes: Optional[str] = None
+
+@api_router.put("/admin/bookings/{booking_id}")
+async def admin_update_booking(
+    booking_id: str,
+    booking_data: AdminBookingUpdate,
+    current_user: User = Depends(require_role([UserRole.ADMIN]))
+):
+    """Admin can update booking status, date, or notes"""
+    booking = await db.bookings.find_one({"id": booking_id})
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    
+    if booking_data.status:
+        update_data["status"] = booking_data.status
+    
+    if booking_data.wedding_date:
+        update_data["wedding_date"] = booking_data.wedding_date
+    
+    if booking_data.notes is not None:
+        update_data["notes"] = booking_data.notes
+    
+    await db.bookings.update_one({"id": booking_id}, {"$set": update_data})
+    
+    # Create notification for customer
+    status_messages = {
+        "verified": "diverifikasi",
+        "completed": "selesai",
+        "cancelled": "dibatalkan",
+        "rejected": "ditolak"
+    }
+    if booking_data.status and booking_data.status in status_messages:
+        await create_notification(
+            user_id=booking['customer_id'],
+            title="Status Booking Update",
+            message=f"Booking {booking['package_name']} telah {status_messages[booking_data.status]}.",
+            notif_type="booking",
+            reference_id=booking_id
+        )
+    
+    return {"message": "Booking updated successfully"}
+
+@api_router.delete("/admin/bookings/{booking_id}")
+async def admin_delete_booking(
+    booking_id: str,
+    current_user: User = Depends(require_role([UserRole.ADMIN]))
+):
+    """Admin can delete a booking"""
+    booking = await db.bookings.find_one({"id": booking_id})
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    
+    # Delete related payment record
+    await db.payments.delete_one({"booking_id": booking_id})
+    
+    # Delete booking
+    await db.bookings.delete_one({"id": booking_id})
+    
+    return {"message": "Booking deleted successfully"}
+
 # ==================== PAYMENT ENDPOINTS ====================
 
 @api_router.post("/payments/{booking_id}/upload-proof")
