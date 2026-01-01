@@ -35,8 +35,6 @@ export const AdminPackages = () => {
   });
   const navigate = useNavigate();
 
-  const API_BASE = process.env.REACT_APP_BACKEND_URL;
-
   useEffect(() => {
     fetchPackages();
     fetchMuas();
