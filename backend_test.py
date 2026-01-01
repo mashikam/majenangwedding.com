@@ -746,6 +746,147 @@ class WeddingPlannerAPITester:
             self.log_test("Notification Creation", False, f"No new notifications (before: {before_unread}, after: {after_unread})")
             return False
 
+    def test_package_image_upload(self):
+        """Test package image upload functionality for MUA and Admin"""
+        print("\n📸 Testing Package Image Upload...")
+        
+        if not self.mua_token or not self.admin_token:
+            self.log_test("Package Image Upload", False, "Missing MUA or admin tokens")
+            return False
+
+        mua_headers = {'Authorization': f'Bearer {self.mua_token}'}
+        admin_headers = {'Authorization': f'Bearer {self.admin_token}'}
+        
+        # First create a package as MUA to test image upload
+        package_data = {
+            "name": "Image Upload Test Package",
+            "description": "Package for testing image upload functionality",
+            "price": 4500000,
+            "duration_hours": 6,
+            "includes": ["Makeup pengantin", "Hairdo", "Touch up"]
+        }
+        
+        success, package_response = self.run_test(
+            "Create Package for Image Upload",
+            "POST",
+            "packages",
+            200,
+            data=package_data,
+            headers=mua_headers
+        )
+        
+        if not success or 'id' not in package_response:
+            self.log_test("Package Image Upload", False, "Failed to create test package")
+            return False
+            
+        package_id = package_response['id']
+        
+        # Test MUA image upload endpoint (without actual files - just test endpoint exists)
+        try:
+            import requests
+            url = f"{self.base_url}/api/packages/{package_id}/upload-images"
+            response = requests.post(url, headers=mua_headers, timeout=30)
+            
+            # Should return 422 for missing files, not 404 for missing endpoint
+            if response.status_code in [422, 400]:
+                self.log_test("MUA Package Image Upload Endpoint", True, "Endpoint exists and validates input")
+            else:
+                self.log_test("MUA Package Image Upload Endpoint", False, f"Unexpected status: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("MUA Package Image Upload Endpoint", False, f"Exception: {str(e)}")
+            return False
+        
+        # Test MUA image delete endpoint
+        try:
+            url = f"{self.base_url}/api/packages/{package_id}/images/test_image.jpg"
+            response = requests.delete(url, headers=mua_headers, timeout=30)
+            
+            # Should return 200 (image not found but endpoint works) or 404 for image not found
+            if response.status_code in [200, 404]:
+                self.log_test("MUA Package Image Delete Endpoint", True, "Endpoint exists and handles requests")
+            else:
+                self.log_test("MUA Package Image Delete Endpoint", False, f"Unexpected status: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("MUA Package Image Delete Endpoint", False, f"Exception: {str(e)}")
+            return False
+        
+        # Test Admin image upload endpoint
+        try:
+            url = f"{self.base_url}/api/admin/packages/{package_id}/upload-images"
+            response = requests.post(url, headers=admin_headers, timeout=30)
+            
+            # Should return 422 for missing files, not 404 for missing endpoint
+            if response.status_code in [422, 400]:
+                self.log_test("Admin Package Image Upload Endpoint", True, "Endpoint exists and validates input")
+            else:
+                self.log_test("Admin Package Image Upload Endpoint", False, f"Unexpected status: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("Admin Package Image Upload Endpoint", False, f"Exception: {str(e)}")
+            return False
+        
+        # Test that uploads directory exists
+        try:
+            import os
+            uploads_dir = "/app/backend/uploads"
+            if os.path.exists(uploads_dir):
+                self.log_test("Uploads Directory", True, f"Uploads directory exists at {uploads_dir}")
+            else:
+                self.log_test("Uploads Directory", False, f"Uploads directory missing at {uploads_dir}")
+                return False
+        except Exception as e:
+            self.log_test("Uploads Directory", False, f"Exception checking directory: {str(e)}")
+            return False
+        
+        # Test with actual file upload (create a small test image)
+        try:
+            import io
+            from PIL import Image
+            
+            # Create a small test image
+            img = Image.new('RGB', (100, 100), color='red')
+            img_bytes = io.BytesIO()
+            img.save(img_bytes, format='JPEG')
+            img_bytes.seek(0)
+            
+            # Test MUA file upload
+            files = {'files': ('test_image.jpg', img_bytes, 'image/jpeg')}
+            url = f"{self.base_url}/api/packages/{package_id}/upload-images"
+            response = requests.post(url, files=files, headers={'Authorization': f'Bearer {self.mua_token}'}, timeout=30)
+            
+            if response.status_code == 200:
+                self.log_test("MUA Actual File Upload", True, "Successfully uploaded test image")
+                
+                # Try to delete the uploaded image
+                response_data = response.json()
+                if 'images' in response_data and len(response_data['images']) > 0:
+                    uploaded_filename = response_data['images'][0]
+                    delete_url = f"{self.base_url}/api/packages/{package_id}/images/{uploaded_filename}"
+                    delete_response = requests.delete(delete_url, headers=mua_headers, timeout=30)
+                    
+                    if delete_response.status_code == 200:
+                        self.log_test("MUA Actual File Delete", True, "Successfully deleted uploaded image")
+                    else:
+                        self.log_test("MUA Actual File Delete", False, f"Delete failed with status: {delete_response.status_code}")
+                        return False
+            else:
+                self.log_test("MUA Actual File Upload", False, f"Upload failed with status: {response.status_code}")
+                return False
+                
+        except ImportError:
+            self.log_test("MUA Actual File Upload", False, "PIL not available for image creation")
+            # This is not a critical failure, just skip the actual file test
+        except Exception as e:
+            self.log_test("MUA Actual File Upload", False, f"Exception during file upload: {str(e)}")
+            return False
+        
+        return True
+
     def run_all_tests(self):
         """Run all tests"""
         print("🚀 Starting Wedding Planner API Tests...")
