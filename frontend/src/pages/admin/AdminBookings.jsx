@@ -5,8 +5,11 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { Textarea } from '../../components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import { toast } from 'sonner';
-import { Calendar, Search, Filter } from 'lucide-react';
+import { Calendar, Search, Filter, Edit, Trash2, Eye } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -14,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/ui/select';
+import axios from 'axios';
 
 export const AdminBookings = () => {
   const [bookings, setBookings] = useState([]);
@@ -21,6 +25,16 @@ export const AdminBookings = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDetailDialog, setShowDetailDialog] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [editForm, setEditForm] = useState({
+    status: '',
+    wedding_date: '',
+    notes: '',
+  });
+
+  const API_BASE = process.env.REACT_APP_BACKEND_URL;
 
   useEffect(() => {
     fetchBookings();
@@ -58,6 +72,53 @@ export const AdminBookings = () => {
     }
 
     setFilteredBookings(filtered);
+  };
+
+  const handleEdit = (booking) => {
+    setSelectedBooking(booking);
+    setEditForm({
+      status: booking.status,
+      wedding_date: booking.wedding_date.split('T')[0],
+      notes: booking.notes || '',
+    });
+    setShowEditDialog(true);
+  };
+
+  const handleViewDetail = (booking) => {
+    setSelectedBooking(booking);
+    setShowDetailDialog(true);
+  };
+
+  const handleUpdateBooking = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(
+        `${API_BASE}/api/admin/bookings/${selectedBooking.id}`,
+        editForm,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success('Booking berhasil diupdate');
+      setShowEditDialog(false);
+      fetchBookings();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Gagal mengupdate booking');
+    }
+  };
+
+  const handleDelete = async (bookingId) => {
+    if (!window.confirm('Yakin ingin menghapus booking ini? Data pembayaran terkait juga akan dihapus.')) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(
+        `${API_BASE}/api/admin/bookings/${bookingId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success('Booking berhasil dihapus');
+      fetchBookings();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Gagal menghapus booking');
+    }
   };
 
   const getStatusBadge = (status) => {
@@ -107,6 +168,130 @@ export const AdminBookings = () => {
       <AdminSidebar />
       <div className="flex-1 p-8">
         <h1 className="font-serif text-4xl font-medium text-violet-900 mb-8">Kelola Booking</h1>
+
+        {/* Edit Dialog */}
+        <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+          <DialogContent className="bg-white rounded-3xl max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="font-serif text-2xl text-violet-900">Edit Booking</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label className="text-slate-700 font-medium">Paket</Label>
+                <p className="text-violet-900 font-semibold mt-1">{selectedBooking?.package_name}</p>
+              </div>
+
+              <div>
+                <Label className="text-slate-700 font-medium">Status</Label>
+                <Select value={editForm.status} onValueChange={(v) => setEditForm({...editForm, status: v})}>
+                  <SelectTrigger className="rounded-xl h-12 mt-2">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    <SelectItem value="pending_payment">Menunggu Pembayaran</SelectItem>
+                    <SelectItem value="pending_verification">Menunggu Verifikasi</SelectItem>
+                    <SelectItem value="verified">Terverifikasi</SelectItem>
+                    <SelectItem value="completed">Selesai</SelectItem>
+                    <SelectItem value="cancelled">Dibatalkan</SelectItem>
+                    <SelectItem value="rejected">Ditolak</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-slate-700 font-medium">Tanggal Acara</Label>
+                <Input
+                  type="date"
+                  value={editForm.wedding_date}
+                  onChange={(e) => setEditForm({...editForm, wedding_date: e.target.value})}
+                  className="rounded-xl h-12 mt-2"
+                />
+              </div>
+
+              <div>
+                <Label className="text-slate-700 font-medium">Catatan</Label>
+                <Textarea
+                  value={editForm.notes}
+                  onChange={(e) => setEditForm({...editForm, notes: e.target.value})}
+                  className="rounded-xl mt-2"
+                  rows={3}
+                  placeholder="Tambahkan catatan..."
+                />
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <Button 
+                  onClick={handleUpdateBooking}
+                  className="flex-1 rounded-full h-12 bg-violet-400 hover:bg-violet-500"
+                >
+                  Simpan Perubahan
+                </Button>
+                <Button
+                  onClick={() => setShowEditDialog(false)}
+                  variant="outline"
+                  className="flex-1 rounded-full h-12 border-stone-200"
+                >
+                  Batal
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Detail Dialog */}
+        <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
+          <DialogContent className="bg-white rounded-3xl max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="font-serif text-2xl text-violet-900">Detail Booking</DialogTitle>
+            </DialogHeader>
+            {selectedBooking && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-slate-500 text-sm">Paket</Label>
+                    <p className="text-violet-900 font-semibold">{selectedBooking.package_name}</p>
+                  </div>
+                  <div>
+                    <Label className="text-slate-500 text-sm">Status</Label>
+                    <div className="mt-1">{getStatusBadge(selectedBooking.status)}</div>
+                  </div>
+                  <div>
+                    <Label className="text-slate-500 text-sm">Customer</Label>
+                    <p className="text-slate-700">{selectedBooking.customer_name}</p>
+                  </div>
+                  <div>
+                    <Label className="text-slate-500 text-sm">Vendor</Label>
+                    <p className="text-slate-700">{selectedBooking.mua_name}</p>
+                  </div>
+                  <div>
+                    <Label className="text-slate-500 text-sm">Tanggal Acara</Label>
+                    <p className="text-slate-700">{new Date(selectedBooking.wedding_date).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                  </div>
+                  <div>
+                    <Label className="text-slate-500 text-sm">Total Harga</Label>
+                    <p className="text-violet-900 font-bold text-xl">Rp {selectedBooking.total_price.toLocaleString('id-ID')}</p>
+                  </div>
+                </div>
+                {selectedBooking.notes && (
+                  <div>
+                    <Label className="text-slate-500 text-sm">Catatan</Label>
+                    <p className="text-slate-700 bg-stone-50 p-3 rounded-xl mt-1">{selectedBooking.notes}</p>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-stone-100">
+                  <div>
+                    <Label className="text-slate-500 text-sm">Dibuat</Label>
+                    <p className="text-slate-600 text-sm">{new Date(selectedBooking.created_at).toLocaleDateString('id-ID')}</p>
+                  </div>
+                  <div>
+                    <Label className="text-slate-500 text-sm">Terakhir Update</Label>
+                    <p className="text-slate-600 text-sm">{new Date(selectedBooking.updated_at).toLocaleDateString('id-ID')}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
 
         {/* Stats Cards */}
         <div className="grid md:grid-cols-4 gap-6 mb-8">
@@ -201,13 +386,41 @@ export const AdminBookings = () => {
                         Tanggal Acara: {new Date(booking.wedding_date).toLocaleDateString('id-ID')}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-violet-900">
-                        Rp {booking.total_price.toLocaleString('id-ID')}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Dibuat: {new Date(booking.created_at).toLocaleDateString('id-ID')}
-                      </p>
+                    <div className="text-right flex items-center gap-4">
+                      <div>
+                        <p className="text-2xl font-bold text-violet-900">
+                          Rp {booking.total_price.toLocaleString('id-ID')}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-1">
+                          Dibuat: {new Date(booking.created_at).toLocaleDateString('id-ID')}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => handleViewDetail(booking)}
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full h-9 w-9 p-0"
+                        >
+                          <Eye className="w-4 h-4 text-slate-600" />
+                        </Button>
+                        <Button
+                          onClick={() => handleEdit(booking)}
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full h-9 w-9 p-0"
+                        >
+                          <Edit className="w-4 h-4 text-violet-600" />
+                        </Button>
+                        <Button
+                          onClick={() => handleDelete(booking.id)}
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full h-9 w-9 p-0 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4 text-red-600" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
