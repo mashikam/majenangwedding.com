@@ -324,9 +324,7 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus:
-    - "MUA Package Image Upload"
-    - "Admin Package Image Upload"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
