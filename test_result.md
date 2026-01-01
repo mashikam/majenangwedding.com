@@ -218,6 +218,30 @@ backend:
         agent: "testing"
         comment: "Tested GET /api/reports/mua/{mua_id}/pdf and GET /api/reports/mua/{mua_id}/excel - both generate and return correct file types successfully"
 
+  - task: "MUA Package Image Upload"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented POST /api/packages/{package_id}/upload-images and DELETE /api/packages/{package_id}/images/{filename} for MUA package image management"
+
+  - task: "Admin Package Image Upload"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented POST /api/admin/packages/{package_id}/upload-images for admin to upload images to any package"
+
 frontend:
   - task: "Admin Package Management UI"
     implemented: true
