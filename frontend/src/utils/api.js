@@ -7,6 +7,9 @@ const api = axios.create({
   baseURL: API_BASE,
 });
 
+// Helper function for upload URLs
+export const getUploadUrl = (filename) => `${BACKEND_URL}/api/uploads/${filename}`;
+
 // Request interceptor to add token
 api.interceptors.request.use(
   (config) => {
